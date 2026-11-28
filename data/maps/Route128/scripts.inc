@@ -281,10 +281,7 @@ Route128_Text_MaxieThisDefiesBelief: @ 81F704F
 	.string "Maxie: This defies belief…\p"
 	.string "Those super-ancient Pokémon…\p"
 	.string "Their power is unbelievable.\n"
-	.string "They've upset the balance of nature…\p"
-	.string "We thought we were pursuing our own\n"
-	.string "dreams. Yet someone made sure we had\l"
-	.string "everything needed to awaken them…$"
+	.string "They've upset the balance of nature…$"
 
 Route128_Text_StevenWhatIsHappening: @ 81F70C9
 	.string "Steven: {PLAYER}{KUN}!\n"
@@ -306,14 +303,6 @@ Route128_Text_StevenImGoingToSootopolis: @ 81F721B
 	.string "{PLAYER}{KUN}…\n"
 	.string "I don't know what you intend to do,\l"
 	.string "but don't do anything reckless.\p"
-	.string "I've heard reports of Pokémon\n"
-	.string "behaving strangely, and of supplies\l"
-	.string "reaching both Teams from unknown\n"
-	.string "sources. I cannot yet say whether\l"
-	.string "those things are connected.\p"
-	.string "But I fear we are seeing the\n"
-	.string "consequences of something much\l"
-	.string "larger than either Team understands.\p"
 	.string "Okay.\n"
 	.string "I'm going to Sootopolis.$"
 

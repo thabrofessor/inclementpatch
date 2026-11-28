@@ -1340,15 +1340,7 @@ SlateportCity_Text_OhPlayerWeMadeDiscovery: @ 81DE64F
 	.string "We found an underwater cavern on\n"
 	.string "Route 128.\p"
 	.string "We think it's the habitat of a Pokémon\n"
-	.string "that's said to have been long extinct.\p"
-	.string "The readings are extraordinary, but\n"
-	.string "I want our findings checked before we\l"
-	.string "make claims we can't support. A place\l"
-	.string "like that deserves careful study, not\l"
-	.string "a rush of people hoping to claim it.\p"
-	.string "If the reports are correct, this could\n"
-	.string "change what we know about Hoenn's\l"
-	.string "ancient past.$"
+	.string "that's said to have been long extinct.$"
 
 SlateportCity_Text_AquaWillAssumeControlOfSubmarine: @ 81DE724
 	.string "Fufufu…\n"
@@ -1496,15 +1488,7 @@ SlateportCity_Text_YouDroveTeamAquaAway: @ 81DF032
 	.string "If not, my name's SCOTT.\p"
 	.string "I just saw Team Aqua run away from\n"
 	.string "here like they were stung.\p"
-	.string "Let me guess--you drove them away?\p"
-	.string "Interesting. They moved as if they\n"
-	.string "knew exactly where to strike. Someone\l"
-	.string "may be feeding them information.\p"
-	.string "And keep your eyes open, {PLAYER}.\n"
-	.string "The President's tournament is drawing\l"
-	.string "a lot of attention to licensed Trainers.\p"
-	.string "A little attention can be useful.\n"
-	.string "Too much can become a leash.$"
+	.string "Let me guess--you drove them away?$"
 
 SlateportCity_Text_MaybeThisTrainer: @ 81DF0FE
 	.string "Scott: Hmm…\n"

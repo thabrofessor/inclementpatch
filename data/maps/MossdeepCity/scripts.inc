@@ -362,9 +362,7 @@ MossdeepCity_Text_SpaceCenterReceivedLetter: @ 81E4E90
 	.string "The island's Space Center has been\n"
 	.string "launching huge rockets.\p"
 	.string "There's been some kind of an uproar\n"
-	.string "over a letter they received recently.\p"
-	.string "It was signed by Team Magma. They\n"
-	.string "actually announced they'd steal fuel!$"
+	.string "over a letter they received recently.$"
 
 MossdeepCity_Text_SpaceCenterLaunchingRockets: @ 81E4F15
 	.string "The island's Space Center has been\n"
@@ -377,9 +375,6 @@ MossdeepCity_Text_MossdeepTargetedByMagma: @ 81E4F50
 	.string "and wiped the floor with them!\p"
 	.string "But Mossdeep here's been targeted\n"
 	.string "by that Team Magma.\p"
-	.string "Their equipment looks far too costly\n"
-	.string "for a group like that. Someone must\l"
-	.string "be helping them from outside.\p"
 	.string "If you want to know what they're up to,\n"
 	.string "go visit the Space Center.$"
 
@@ -387,16 +382,7 @@ MossdeepCity_Text_FeelReliefOnLand: @ 81E5051
 	.string "I'm a Sailor, so the sea's obviously\n"
 	.string "more important to me.\p"
 	.string "But you know? When I get back on land\n"
-	.string "after a long voyage, I do feel relief!\p"
-	.string "Since Team Magma came through here,\n"
-	.string "the harbor office has started asking\l"
-	.string "for more details about the Pokémon\l"
-	.string "travelers bring aboard.\p"
-	.string "I understand wanting to keep people\n"
-	.string "safe after an attack like that. But\l"
-	.string "a ship's manifest should tell them\l"
-	.string "what's on the ship, not who owns\l"
-	.string "every Pokémon in the whole region.$"
+	.string "after a long voyage, I do feel relief!$"
 
 MossdeepCity_Text_NiceIfWorldCoveredByFlowers: @ 81E50D9
 	.string "Wouldn't it be nice?\p"

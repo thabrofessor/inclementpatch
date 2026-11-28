@@ -1658,11 +1658,7 @@ SootopolisCity_Text_WeatherWentWild: @ 81E71A1
 	.string "The weather just went completely\n"
 	.string "wild!\p"
 	.string "Is all of this because of those\n"
-	.string "Pokémon?\p"
-	.string "People are already arguing over what\n"
-	.string "rules should follow this disaster.\p"
-	.string "I don't see how more paperwork could\n"
-	.string "have stopped a storm like that.$"
+	.string "Pokémon?$"
 
 SootopolisCity_Text_YouBroughtFlyingMon: @ 81E728C
 	.string "Oh?\p"
@@ -1705,14 +1701,7 @@ SootopolisCity_Text_TryingMeaninglessToPokemon: @ 81E74F6
 	.string "Hahaha…\p"
 	.string "Maybe what we were trying to do was\n"
 	.string "something small, even meaningless,\l"
-	.string "to Pokémon…\p"
-	.string "We were so certain we understood\n"
-	.string "what the world needed. Someone knew\l"
-	.string "that, and knew exactly what to say\l"
-	.string "to make us press on.\p"
-	.string "I thought we were choosing our own\n"
-	.string "course. Now I wonder how much of it\l"
-	.string "was laid out for us before we began.$"
+	.string "to Pokémon…$"
 
 SootopolisCity_Text_InvolvedWithCrisisComeWithMe: @ 81E75CB
 	.string "Steven: Those Pokémon fighting…\n"
@@ -1740,11 +1729,7 @@ SootopolisCity_Text_DoesThisMakeYourFearPokemon: @ 81E7737
 	.string "People will say this proves no\n"
 	.string "Trainer can be trusted. We must\l"
 	.string "stop those who abuse Pokémon,\l"
-	.string "not punish every bond in Hoenn.\p"
-	.string "I've already heard calls for a\n"
-	.string "registry of every Trainer and\l"
-	.string "Pokémon. Fear makes people eager\n"
-	.string "to surrender choices they should keep.$"
+	.string "not punish every bond in Hoenn.$"
 
 SootopolisCity_Text_HereWereAreHelpWallace: @ 81E77F0
 	.string "Steven: Okay, here we are!\p"
@@ -1783,24 +1768,10 @@ SootopolisCity_Text_HaventYouScaledSkyPillar: @ 81E79C8
 
 SootopolisCity_Text_AquaMagmaDidntMeanHarm: @ 81E7A3E
 	.string "Wallace: {PLAYER}{KUN}…\p"
-	.string "The leaders of Team Magma and Aqua\n"
-	.string "made terrible choices. Their actions\l"
-	.string "put all of Hoenn in danger.\p"
-	.string "But I don't believe either set out\n"
-	.string "to destroy the world. They were so\l"
-	.string "certain they were helping it that\l"
-	.string "they stopped listening to anyone\l"
-	.string "who questioned them.\p"
+	.string "The leaders of Team Magma and Aqua,\n"
+	.string "I don't think they meant harm.\p"
 	.string "It wouldn't hurt to hear what they\n"
-	.string "have to say for themselves. And we\l"
-	.string "should learn who encouraged them\l"
-	.string "to take such reckless steps.\p"
-	.string "Still, the League will have to answer\n"
-	.string "the public's fear of powerful Pokémon.\p"
-	.string "A complete registry may reassure\n"
-	.string "people that someone is keeping track.\l"
-	.string "After all, that is what they will\l"
-	.string "want to hear right now.$"
+	.string "have to say for themselves.$"
 
 SootopolisCity_Text_ThankYouForHelpAcceptThis: @ 81E7ACF
 	.string "Wallace: {PLAYER}{KUN}…\n"

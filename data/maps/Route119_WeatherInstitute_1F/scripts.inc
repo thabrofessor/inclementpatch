@@ -144,13 +144,7 @@ Route119_WeatherInstitute_1F_Text_NoticingAbnormalWeather: @ 826FDE8
 	.string "the Hoenn region.\p"
 	.string "We've been noticing temporary and\n"
 	.string "isolated cases of droughts and\l"
-	.string "heavy rain lately…\p"
-	.string "They don't behave like ordinary\n"
-	.string "weather fronts. A patch of clear sky\l"
-	.string "can turn to a downpour while the\l"
-	.string "surrounding routes stay dry. We keep\l"
-	.string "checking the instruments, but the\l"
-	.string "readings are consistent.$"
+	.string "heavy rain lately…$"
 
 Route119_WeatherInstitute_1F_Text_PleaseTakeThese:
 	.string "Hello!\n"
@@ -159,11 +153,7 @@ Route119_WeatherInstitute_1F_Text_PleaseTakeThese:
 
 Route119_WeatherInstitute_1F_Text_WhatWereAquasUpTo:
 	.string "What I don't understand is what on\n"
-	.string "earth the Aquas were up to.\p"
-	.string "They seemed to know exactly which\n"
-	.string "Pokémon we were studying and what\l"
-	.string "each one could do. Someone gave them\l"
-	.string "more than a lucky guess.$"
+	.string "earth the Aquas were up to.$"
 
 Route119_WeatherInstitute_1F_Text_TakeRestInBed: @ 826FEFC
 	.string "There's a bed…\n"

@@ -277,12 +277,6 @@ Route119_WeatherInstitute_2F_Text_ShellyDefeat: @ 82704BD
 Route119_WeatherInstitute_2F_Text_ShellyPostBattle: @ 82704E4
 	.string "It's bad enough to have Team Magma\n"
 	.string "blunder about, but now there's you!\p"
-	.string "Still, every time Magma\ndraws\n"
-	.string "attention, our own work gets\neasier.\p"
-	.string "Someone has arranged things\nrather\n"
-	.string "neatly for both Teams. The\nBoss says\l"
-	.string "we should take the help and\nask no\l"
-	.string "questions.\p"
 	.string "What makes you want to sniff around\n"
 	.string "in our business, anyway?$"
 
@@ -345,12 +339,5 @@ Route119_WeatherInstitute_2F_Text_NoAbnormalWeather: @ 82708FC
 	.string "Abnormal weather conditions are\n"
 	.string "no longer being reported.\p"
 	.string "The occasional rainfall is a blessing,\n"
-	.string "really. Still, some of our instruments\l"
-	.string "recorded pressure shifts before the\l"
-	.string "storms arrived, far too sudden to fit\l"
-	.string "our usual models.\p"
-	.string "I'd like to compare those records with\n"
-	.string "the other weather stations before I\l"
-	.string "draw any conclusions. Nature has its\l"
-	.string "own mysteries, after all.$"
+	.string "really.$"
 
