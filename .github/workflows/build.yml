@@ -41,8 +41,18 @@ jobs:
       - name: Build ROM
         run: make -j$(nproc) all
 
-      - name: Upload gba
+      - name: Generate symbol file
+        run: make syms
+
+      - name: Verify build outputs
+        run: test -s pokeemerald.gba && test -s pokeemerald.map && test -s pokeemerald.sym
+
+      - name: Upload ROM and diagnostics
         uses: actions/upload-artifact@v4
         with:
           name: pokeemerald_built
-          path: pokeemerald.gba
+          path: |
+            pokeemerald.gba
+            pokeemerald.map
+            pokeemerald.sym
+          if-no-files-found: error
