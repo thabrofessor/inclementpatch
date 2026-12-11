@@ -1715,7 +1715,7 @@ static void MoveSelectionDisplayMoveType(void)
     FillWindowPixelBuffer(10, PIXEL_FILL(0));
     if (move == MOVE_NONE)
     {
-        CopyWindowToVram(10, COPYWIN_FULL);
+        CopyWindowToVram(10, 3);
         return;
     }
 
