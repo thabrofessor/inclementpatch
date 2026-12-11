@@ -1657,99 +1657,6 @@ static void PlayerHandleYesNoInput(void)
     }
 }
 
-static void MoveSelectionAppendEffectiveness(u8 *text, u16 move)
-{
-    u8 target = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);
-    u8 rightTarget = GetBattlerAtPosition(B_POSITION_OPPONENT_RIGHT);
-    u8 moveType;
-    u8 fgColor = TEXT_COLOR_WHITE;
-    u8 bgColor = TEXT_COLOR_DARK_GRAY;
-    u8 shadowColor = TEXT_COLOR_LIGHT_GRAY;
-    u16 effectiveness;
-    const u8 *label;
-
-    if (move == MOVE_NONE)
-        return;
-
-    if (IS_MOVE_STATUS(move))
-    {
-        fgColor = TEXT_COLOR_DARK_GRAY;
-        bgColor = TEXT_DYNAMIC_COLOR_1;
-        shadowColor = TEXT_COLOR_TRANSPARENT;
-        label = (const u8*)"UTILITY";
-    }
-    else
-    {
-        GET_MOVE_TYPE(move, moveType);
-        if (gAbsentBattlerFlags & gBitTable[target])
-            target = rightTarget;
-
-        effectiveness = CalcTypeEffectivenessMultiplier(move, moveType, gActiveBattler, target, FALSE);
-        if (!(gAbsentBattlerFlags & gBitTable[GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT)])
-         && !(gAbsentBattlerFlags & gBitTable[rightTarget])
-         && effectiveness != CalcTypeEffectivenessMultiplier(move, moveType, gActiveBattler, rightTarget, FALSE))
-        {
-            // There is no single effectiveness value when both opponents differ.
-            label = (const u8*)"VARIES";
-            bgColor = TEXT_COLOR_LIGHT_GRAY;
-            fgColor = TEXT_COLOR_DARK_GRAY;
-            shadowColor = TEXT_COLOR_TRANSPARENT;
-        }
-        else
-        {
-            switch (effectiveness)
-            {
-            case UQ_4_12(0.0):
-                label = (const u8*)"NO EFFECT";
-                bgColor = TEXT_COLOR_DARK_GRAY;
-                break;
-            case UQ_4_12(0.25):
-                label = (const u8*)"1/4";
-                bgColor = TEXT_COLOR_BLUE;
-                break;
-            case UQ_4_12(0.5):
-                label = (const u8*)"1/2";
-                bgColor = TEXT_COLOR_GREEN;
-                break;
-            case UQ_4_12(2.0):
-                label = (const u8*)"2x";
-                bgColor = TEXT_COLOR_LIGHT_RED;
-                break;
-            case UQ_4_12(4.0):
-                label = (const u8*)"4x";
-                bgColor = TEXT_COLOR_RED;
-                break;
-            default:
-                label = (const u8*)"1x";
-                bgColor = TEXT_COLOR_LIGHT_GRAY;
-                fgColor = TEXT_COLOR_DARK_GRAY;
-                shadowColor = TEXT_COLOR_TRANSPARENT;
-                break;
-            }
-        }
-    }
-
-    *text++ = EXT_CTRL_CODE_BEGIN;
-    *text++ = EXT_CTRL_CODE_SIZE;
-    *text++ = 1;
-    *text++ = CHAR_SPACE;
-    *text++ = EXT_CTRL_CODE_BEGIN;
-    *text++ = EXT_CTRL_CODE_COLOR;
-    *text++ = fgColor;
-    *text++ = bgColor;
-    *text++ = shadowColor;
-    text = StringCopy(text, label);
-    text += StringLength(text);
-    *text++ = EXT_CTRL_CODE_BEGIN;
-    *text++ = EXT_CTRL_CODE_COLOR;
-    *text++ = TEXT_COLOR_WHITE;
-    *text++ = TEXT_COLOR_TRANSPARENT;
-    *text++ = TEXT_COLOR_DARK_GRAY;
-    *text++ = EXT_CTRL_CODE_BEGIN;
-    *text++ = EXT_CTRL_CODE_RESET_SIZE;
-    *text = EOS;
-}
-
 static void MoveSelectionDisplayMoveNames(void)
 {
     s32 i;
@@ -1761,7 +1668,6 @@ static void MoveSelectionDisplayMoveNames(void)
         u16 move = moveInfo->moves[i];
         MoveSelectionDestroyCursorAt(i);
         StringCopy(gDisplayedStringBattle, gMoveNames[move]);
-        MoveSelectionAppendEffectiveness(gDisplayedStringBattle + StringLength(gDisplayedStringBattle), move);
         BattlePutTextOnWindow(gDisplayedStringBattle, i + 3);
         if (move != MOVE_NONE)
             gNumberOfMovesToChoose++;
@@ -1794,14 +1700,98 @@ static void MoveSelectionDisplayPpNumber(void)
 static void MoveSelectionDisplayMoveType(void)
 {
     u8 *txtPtr;
+    u8 type, target, rightTarget, fgColor, bgColor, shadowColor;
+    u16 move, effectiveness;
+    const u8 *typeCode;
+    const u8 *categoryCode;
+    const u8 *effectCode;
+    static const u8 sTypeCodes[NUMBER_OF_MON_TYPES][4] =
+    {
+        "NOR", "FIG", "FLY", "POI", "GRO", "ROC", "BUG", "GHO", "STE", "???",
+        "FIR", "WAT", "GRA", "ELE", "PSY", "ICE", "DRA", "DAR", "FAI"
+    };
     struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct*)(&gBattleResources->bufferA[gActiveBattler][4]);
+    move = moveInfo->moves[gMoveSelectionCursor[gActiveBattler]];
+    FillWindowPixelBuffer(10, PIXEL_FILL(0));
+    if (move == MOVE_NONE)
+    {
+        CopyWindowToVram(10, COPYWIN_FULL);
+        return;
+    }
 
-    txtPtr = StringCopy(gDisplayedStringBattle, gText_MoveInterfaceType);
-    *(txtPtr)++ = EXT_CTRL_CODE_BEGIN;
-    *(txtPtr)++ = EXT_CTRL_CODE_SIZE;
-    *(txtPtr)++ = 1;
+    type = gBattleMoves[move].type;
+    typeCode = type < NUMBER_OF_MON_TYPES ? sTypeCodes[type] : sTypeCodes[TYPE_MYSTERY];
+    if (IS_MOVE_STATUS(move))
+        categoryCode = (const u8*)"EFF";
+    else if (IS_MOVE_PHYSICAL(move))
+        categoryCode = (const u8*)"PHY";
+    else
+        categoryCode = (const u8*)"SPC";
 
-    StringCopy(txtPtr, gTypeNames[gBattleMoves[moveInfo->moves[gMoveSelectionCursor[gActiveBattler]]].type]);
+    fgColor = TEXT_COLOR_WHITE;
+    bgColor = TEXT_COLOR_DARK_GRAY;
+    shadowColor = TEXT_COLOR_LIGHT_GRAY;
+    effectCode = (const u8*)"1x";
+    if (IS_MOVE_STATUS(move))
+    {
+        effectCode = (const u8*)"UTIL";
+        fgColor = TEXT_COLOR_DARK_GRAY;
+        bgColor = TEXT_DYNAMIC_COLOR_1;
+        shadowColor = TEXT_COLOR_TRANSPARENT;
+    }
+    else
+    {
+        target = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);
+        rightTarget = GetBattlerAtPosition(B_POSITION_OPPONENT_RIGHT);
+        if (gAbsentBattlerFlags & gBitTable[target])
+            target = rightTarget;
+        effectiveness = CalcTypeEffectivenessMultiplier(move, type, gActiveBattler, target, FALSE);
+        if (!(gAbsentBattlerFlags & gBitTable[GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT)])
+         && !(gAbsentBattlerFlags & gBitTable[rightTarget])
+         && effectiveness != CalcTypeEffectivenessMultiplier(move, type, gActiveBattler, rightTarget, FALSE))
+        {
+            effectCode = (const u8*)"VAR";
+            fgColor = TEXT_COLOR_DARK_GRAY;
+            bgColor = TEXT_COLOR_LIGHT_GRAY;
+            shadowColor = TEXT_COLOR_TRANSPARENT;
+        }
+        else
+        {
+            switch (effectiveness)
+            {
+            case UQ_4_12(0.0): effectCode = (const u8*)"NO";    bgColor = TEXT_COLOR_DARK_GRAY; break;
+            case UQ_4_12(0.25): effectCode = (const u8*)"1/4";  bgColor = TEXT_COLOR_BLUE; break;
+            case UQ_4_12(0.5): effectCode = (const u8*)"1/2";  bgColor = TEXT_COLOR_GREEN; break;
+            case UQ_4_12(2.0): effectCode = (const u8*)"2x";   bgColor = TEXT_COLOR_LIGHT_RED; break;
+            case UQ_4_12(4.0): effectCode = (const u8*)"4x";   bgColor = TEXT_COLOR_RED; break;
+            default:
+                fgColor = TEXT_COLOR_DARK_GRAY;
+                bgColor = TEXT_COLOR_LIGHT_GRAY;
+                shadowColor = TEXT_COLOR_TRANSPARENT;
+                break;
+            }
+        }
+    }
+
+    // Keep move names unobstructed; this compact detail panel occupies the
+    // existing type/PP pane and refreshes whenever the move cursor changes.
+    txtPtr = gDisplayedStringBattle;
+    *txtPtr++ = EXT_CTRL_CODE_BEGIN;
+    *txtPtr++ = EXT_CTRL_CODE_COLOR;
+    *txtPtr++ = TEXT_COLOR_WHITE;
+    *txtPtr++ = TEXT_COLOR_TRANSPARENT;
+    *txtPtr++ = TEXT_COLOR_DARK_GRAY;
+    txtPtr = StringCopy(txtPtr, typeCode);
+    *txtPtr++ = CHAR_SPACE;
+    txtPtr = StringCopy(txtPtr, categoryCode);
+    *txtPtr++ = CHAR_NEWLINE;
+    *txtPtr++ = EXT_CTRL_CODE_BEGIN;
+    *txtPtr++ = EXT_CTRL_CODE_COLOR;
+    *txtPtr++ = fgColor;
+    *txtPtr++ = bgColor;
+    *txtPtr++ = shadowColor;
+    txtPtr = StringCopy(txtPtr, effectCode);
+    *txtPtr = EOS;
     BattlePutTextOnWindow(gDisplayedStringBattle, 10);
 }
 
