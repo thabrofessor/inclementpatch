@@ -1699,100 +1699,74 @@ static void MoveSelectionDisplayPpNumber(void)
 
 static void MoveSelectionDisplayMoveType(void)
 {
+    static const u8 sText_UpArrow[] = _("{UP_ARROW}");
+    static const u8 sText_DownArrow[] = _("{DOWN_ARROW}");
     u8 *txtPtr;
-    u8 type, target, rightTarget, fgColor, bgColor, shadowColor;
-    u16 move, effectiveness;
-    const u8 *typeCode;
-    const u8 *categoryCode;
-    const u8 *effectCode;
-    static const u8 sTypeCodes[NUMBER_OF_MON_TYPES][4] =
-    {
-        "NOR", "FIG", "FLY", "POI", "GRO", "ROC", "BUG", "GHO", "STE", "???",
-        "FIR", "WAT", "GRA", "ELE", "PSY", "ICE", "DRA", "DAR", "FAI"
-    };
+    u8 *arrowText;
+    u8 type, target, rightTarget, arrowColor;
+    u16 move, effectiveness, rightEffectiveness;
+    bool32 showArrow = FALSE;
     struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct*)(&gBattleResources->bufferA[gActiveBattler][4]);
     move = moveInfo->moves[gMoveSelectionCursor[gActiveBattler]];
-    FillWindowPixelBuffer(10, PIXEL_FILL(0));
     if (move == MOVE_NONE)
-    {
-        CopyWindowToVram(10, 3);
         return;
-    }
 
+    // Leave the existing type display intact. Add only a small effectiveness
+    // arrow at the lower-right of its pane.
+    txtPtr = StringCopy(gDisplayedStringBattle, gText_MoveInterfaceType);
+    *txtPtr++ = EXT_CTRL_CODE_BEGIN;
+    *txtPtr++ = EXT_CTRL_CODE_SIZE;
+    *txtPtr++ = 1;
     type = gBattleMoves[move].type;
-    typeCode = type < NUMBER_OF_MON_TYPES ? sTypeCodes[type] : sTypeCodes[TYPE_MYSTERY];
-    if (IS_MOVE_STATUS(move))
-        categoryCode = (const u8*)"EFF";
-    else if (IS_MOVE_PHYSICAL(move))
-        categoryCode = (const u8*)"PHY";
-    else
-        categoryCode = (const u8*)"SPC";
+    StringCopy(txtPtr, gTypeNames[type]);
+    BattlePutTextOnWindow(gDisplayedStringBattle, 10);
 
-    fgColor = TEXT_COLOR_WHITE;
-    bgColor = TEXT_COLOR_DARK_GRAY;
-    shadowColor = TEXT_COLOR_LIGHT_GRAY;
-    effectCode = (const u8*)"1x";
-    if (IS_MOVE_STATUS(move))
-    {
-        effectCode = (const u8*)"UTIL";
-        fgColor = TEXT_COLOR_DARK_GRAY;
-        bgColor = TEXT_DYNAMIC_COLOR_1;
-        shadowColor = TEXT_COLOR_TRANSPARENT;
-    }
-    else
+    if (!IS_MOVE_STATUS(move))
     {
         target = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);
         rightTarget = GetBattlerAtPosition(B_POSITION_OPPONENT_RIGHT);
         if (gAbsentBattlerFlags & gBitTable[target])
             target = rightTarget;
         effectiveness = CalcTypeEffectivenessMultiplier(move, type, gActiveBattler, target, FALSE);
+        rightEffectiveness = effectiveness;
         if (!(gAbsentBattlerFlags & gBitTable[GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT)])
-         && !(gAbsentBattlerFlags & gBitTable[rightTarget])
-         && effectiveness != CalcTypeEffectivenessMultiplier(move, type, gActiveBattler, rightTarget, FALSE))
+         && !(gAbsentBattlerFlags & gBitTable[rightTarget]))
         {
-            effectCode = (const u8*)"VAR";
-            fgColor = TEXT_COLOR_DARK_GRAY;
-            bgColor = TEXT_COLOR_LIGHT_GRAY;
-            shadowColor = TEXT_COLOR_TRANSPARENT;
+            rightEffectiveness = CalcTypeEffectivenessMultiplier(move, type, gActiveBattler, rightTarget, FALSE);
         }
-        else
+
+        // When a double battle presents different matchups, avoid implying a
+        // single result before the player chooses a target.
+        if (effectiveness == rightEffectiveness)
         {
-            switch (effectiveness)
+            if (effectiveness > UQ_4_12(1.0))
             {
-            case UQ_4_12(0.0): effectCode = (const u8*)"NO";    bgColor = TEXT_COLOR_DARK_GRAY; break;
-            case UQ_4_12(0.25): effectCode = (const u8*)"1/4";  bgColor = TEXT_COLOR_BLUE; break;
-            case UQ_4_12(0.5): effectCode = (const u8*)"1/2";  bgColor = TEXT_COLOR_GREEN; break;
-            case UQ_4_12(2.0): effectCode = (const u8*)"2x";   bgColor = TEXT_COLOR_LIGHT_RED; break;
-            case UQ_4_12(4.0): effectCode = (const u8*)"4x";   bgColor = TEXT_COLOR_RED; break;
-            default:
-                fgColor = TEXT_COLOR_DARK_GRAY;
-                bgColor = TEXT_COLOR_LIGHT_GRAY;
-                shadowColor = TEXT_COLOR_TRANSPARENT;
-                break;
+                showArrow = TRUE;
+                arrowColor = TEXT_COLOR_GREEN;
+            }
+            else if (effectiveness < UQ_4_12(1.0))
+            {
+                showArrow = TRUE;
+                arrowColor = TEXT_COLOR_RED;
             }
         }
     }
 
-    // Keep move names unobstructed; this compact detail panel occupies the
-    // existing type/PP pane and refreshes whenever the move cursor changes.
-    txtPtr = gDisplayedStringBattle;
-    *txtPtr++ = EXT_CTRL_CODE_BEGIN;
-    *txtPtr++ = EXT_CTRL_CODE_COLOR;
-    *txtPtr++ = TEXT_COLOR_WHITE;
-    *txtPtr++ = TEXT_COLOR_TRANSPARENT;
-    *txtPtr++ = TEXT_COLOR_DARK_GRAY;
-    txtPtr = StringCopy(txtPtr, typeCode);
-    *txtPtr++ = CHAR_SPACE;
-    txtPtr = StringCopy(txtPtr, categoryCode);
-    *txtPtr++ = CHAR_NEWLINE;
-    *txtPtr++ = EXT_CTRL_CODE_BEGIN;
-    *txtPtr++ = EXT_CTRL_CODE_COLOR;
-    *txtPtr++ = fgColor;
-    *txtPtr++ = bgColor;
-    *txtPtr++ = shadowColor;
-    txtPtr = StringCopy(txtPtr, effectCode);
-    *txtPtr = EOS;
-    BattlePutTextOnWindow(gDisplayedStringBattle, 10);
+    if (showArrow)
+    {
+        arrowText = gStringVar4;
+        *arrowText++ = EXT_CTRL_CODE_BEGIN;
+        *arrowText++ = EXT_CTRL_CODE_COLOR;
+        *arrowText++ = arrowColor;
+        *arrowText++ = TEXT_COLOR_TRANSPARENT;
+        *arrowText++ = TEXT_COLOR_DARK_GRAY;
+        if (effectiveness > UQ_4_12(1.0))
+            arrowText = StringCopy(arrowText, sText_UpArrow);
+        else
+            arrowText = StringCopy(arrowText, sText_DownArrow);
+        AddTextPrinterParameterized(10, 7, gStringVar4, 54, 8, 0, NULL);
+        CopyWindowToVram(10, 3);
+    }
 }
 
 static void MoveSelectionCreateCursorAt(u8 cursorPosition, u8 arg1)
