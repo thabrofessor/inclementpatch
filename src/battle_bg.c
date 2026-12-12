@@ -39,6 +39,16 @@ struct BattleBackground
 // .rodata
 static const u16 sUnrefArray[] = {0x0300, 0x0000}; //OamData?
 
+// Palette for the move slots and effectiveness indicator. The move slots keep
+// the usual white/dark text colors; unused text indices provide indicator colors.
+static const u16 sBattleMoveInfoTextPalette[] =
+{
+    RGB(0, 0, 0),       RGB(31, 0, 0),     RGB(16, 0, 0),     RGB(31, 20, 12),
+    RGB(31, 0, 0),      RGB(31, 16, 0),    RGB(0, 31, 0),     RGB(16, 31, 0),
+    RGB(0, 16, 31),     RGB(16, 24, 31),   RGB(31, 31, 0),    RGB(16, 16, 16),
+    RGB(9, 9, 9),       RGB(9, 9, 9),     RGB(31, 31, 31),   RGB(26, 26, 25),
+};
+
 static const struct OamData sVsLetter_V_OamData =
 {
     .y = 0,
@@ -260,7 +270,7 @@ static const struct WindowTemplate gStandardBattleWindowTemplates[] =
         .tilemapTop = 57,
         .width = 8,
         .height = 2,
-        .paletteNum = 5,
+        .paletteNum = 6,
         .baseBlock = 0x02a0,
     },
     {
@@ -481,7 +491,7 @@ static const struct WindowTemplate gBattleArenaWindowTemplates[] =
         .tilemapTop = 57,
         .width = 8,
         .height = 2,
-        .paletteNum = 5,
+        .paletteNum = 6,
         .baseBlock = 0x02a0,
     },
     {
@@ -749,9 +759,8 @@ void LoadBattleMenuWindowGfx(void)
     LoadUserWindowBorderGfx(2, 0x12, 0x10);
     LoadUserWindowBorderGfx(2, 0x22, 0x10);
     LoadCompressedPalette(gBattleWindowTextPalette, 0x50, 0x20);
-    // Give move-effect badges their own text palette so each badge can use a
-    // distinct colored background without changing other battle windows.
     LoadCompressedPalette(gBattleWindowTextPalette, 0x60, 0x20);
+    LoadPalette(sBattleMoveInfoTextPalette, 0x60, sizeof(sBattleMoveInfoTextPalette));
 
     if (gBattleTypeFlags & BATTLE_TYPE_ARENA)
     {

@@ -1701,72 +1701,133 @@ static void MoveSelectionDisplayMoveType(void)
 {
     static const u8 sText_UpArrow[] = _("{UP_ARROW}");
     static const u8 sText_DownArrow[] = _("{DOWN_ARROW}");
+    static const u8 sText_ImmunityX[] = _("X");
+    static const u8 sText_Space[] = _(" ");
     u8 *txtPtr;
-    u8 *arrowText;
-    u8 type, target, rightTarget, arrowColor;
+    const u8 *indicator = NULL;
+    u8 type, target, rightTarget, indicatorColor;
     u16 move, effectiveness, rightEffectiveness;
-    bool32 showArrow = FALSE;
+    u16 paneWidth, spaceWidth, indicatorWidth, currentWidth;
+    bool32 bothOpponentsPresent;
     struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct*)(&gBattleResources->bufferA[gActiveBattler][4]);
     move = moveInfo->moves[gMoveSelectionCursor[gActiveBattler]];
     if (move == MOVE_NONE)
         return;
 
-    // Leave the existing type display intact. Add only a small effectiveness
-    // arrow at the lower-right of its pane.
+    type = gBattleMoves[move].type;
+    if (!IS_MOVE_STATUS(move)
+     || ((gBattleMoves[move].flags & FLAG_POWDER)
+      && !(gBattleMoves[move].target & MOVE_TARGET_USER)))
+    {
+        u8 leftTarget = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);
+        rightTarget = GetBattlerAtPosition(B_POSITION_OPPONENT_RIGHT);
+        bothOpponentsPresent = !(gAbsentBattlerFlags & gBitTable[leftTarget])
+                            && !(gAbsentBattlerFlags & gBitTable[rightTarget]);
+        target = (gAbsentBattlerFlags & gBitTable[leftTarget]) ? rightTarget : leftTarget;
+
+        // Status moves only get an indicator for a known immunity. Powder
+        // moves are blocked by Grass types (and the same defenses checked by
+        // the battle's powder-move cancellation logic).
+        if (IS_MOVE_STATUS(move))
+        {
+            if (gBattleMoves[move].flags & FLAG_POWDER)
+            {
+                effectiveness = UQ_4_12(1.0);
+                if ((B_POWDER_GRASS >= GEN_6 && IS_BATTLER_OF_TYPE(target, TYPE_GRASS))
+                 || GetBattlerAbility(target) == ABILITY_OVERCOAT
+                 || GetBattlerHoldEffect(target, TRUE) == HOLD_EFFECT_SAFETY_GOGGLES)
+                    effectiveness = UQ_4_12(0.0);
+            }
+        }
+        else
+        {
+            effectiveness = CalcTypeEffectivenessMultiplier(move, type, gActiveBattler, target, FALSE);
+        }
+
+        rightEffectiveness = effectiveness;
+        if (bothOpponentsPresent)
+        {
+            if (IS_MOVE_STATUS(move))
+            {
+                if (gBattleMoves[move].flags & FLAG_POWDER)
+                {
+                    rightEffectiveness = UQ_4_12(1.0);
+                    if ((B_POWDER_GRASS >= GEN_6 && IS_BATTLER_OF_TYPE(rightTarget, TYPE_GRASS))
+                     || GetBattlerAbility(rightTarget) == ABILITY_OVERCOAT
+                     || GetBattlerHoldEffect(rightTarget, TRUE) == HOLD_EFFECT_SAFETY_GOGGLES)
+                        rightEffectiveness = UQ_4_12(0.0);
+                }
+            }
+            else
+            {
+                rightEffectiveness = CalcTypeEffectivenessMultiplier(move, type, gActiveBattler, rightTarget, FALSE);
+            }
+        }
+
+        // If the two visible opponents produce different results, leave the
+        // indicator blank until a single target is known.
+        if (effectiveness == rightEffectiveness)
+        {
+            if (effectiveness == UQ_4_12(0.0))
+            {
+                indicator = sText_ImmunityX;
+                indicatorColor = TEXT_COLOR_RED;
+            }
+            else if (effectiveness >= UQ_4_12(4.0))
+            {
+                indicator = sText_UpArrow;
+                indicatorColor = TEXT_COLOR_GREEN;
+            }
+            else if (effectiveness >= UQ_4_12(2.0))
+            {
+                indicator = sText_UpArrow;
+                indicatorColor = TEXT_COLOR_BLUE;
+            }
+            else if (effectiveness <= UQ_4_12(0.25))
+            {
+                indicator = sText_DownArrow;
+                indicatorColor = TEXT_COLOR_RED;
+            }
+            else if (effectiveness < UQ_4_12(1.0))
+            {
+                indicator = sText_DownArrow;
+                indicatorColor = TEXT_DYNAMIC_COLOR_1;
+            }
+        }
+    }
+
+    // Preserve the vanilla type label, then draw the indicator on its second
+    // line. Rendering it in the same text pass prevents a later pane refresh
+    // from erasing the symbol.
     txtPtr = StringCopy(gDisplayedStringBattle, gText_MoveInterfaceType);
     *txtPtr++ = EXT_CTRL_CODE_BEGIN;
     *txtPtr++ = EXT_CTRL_CODE_SIZE;
     *txtPtr++ = 1;
-    type = gBattleMoves[move].type;
-    StringCopy(txtPtr, gTypeNames[type]);
+    txtPtr = StringCopy(txtPtr, gTypeNames[type]);
+    if (indicator != NULL)
+    {
+        *txtPtr++ = CHAR_NEWLINE;
+        paneWidth = GetWindowAttribute(10, WINDOW_WIDTH) * 8;
+        spaceWidth = GetStringWidth(7, sText_Space, 0);
+        indicatorWidth = GetStringWidth(7, indicator, 0);
+        currentWidth = 0;
+        if (spaceWidth != 0)
+        {
+            while (currentWidth + spaceWidth + indicatorWidth <= paneWidth - 2)
+            {
+                *txtPtr++ = CHAR_SPACE;
+                currentWidth += spaceWidth;
+            }
+        }
+        *txtPtr++ = EXT_CTRL_CODE_BEGIN;
+        *txtPtr++ = EXT_CTRL_CODE_COLOR;
+        *txtPtr++ = indicatorColor;
+        *txtPtr++ = TEXT_COLOR_TRANSPARENT;
+        *txtPtr++ = TEXT_COLOR_DARK_GRAY;
+        txtPtr = StringCopy(txtPtr, indicator);
+    }
+    *txtPtr = EOS;
     BattlePutTextOnWindow(gDisplayedStringBattle, 10);
-
-    if (!IS_MOVE_STATUS(move))
-    {
-        target = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);
-        rightTarget = GetBattlerAtPosition(B_POSITION_OPPONENT_RIGHT);
-        if (gAbsentBattlerFlags & gBitTable[target])
-            target = rightTarget;
-        effectiveness = CalcTypeEffectivenessMultiplier(move, type, gActiveBattler, target, FALSE);
-        rightEffectiveness = effectiveness;
-        if (!(gAbsentBattlerFlags & gBitTable[GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT)])
-         && !(gAbsentBattlerFlags & gBitTable[rightTarget]))
-        {
-            rightEffectiveness = CalcTypeEffectivenessMultiplier(move, type, gActiveBattler, rightTarget, FALSE);
-        }
-
-        // When a double battle presents different matchups, avoid implying a
-        // single result before the player chooses a target.
-        if (effectiveness == rightEffectiveness)
-        {
-            if (effectiveness > UQ_4_12(1.0))
-            {
-                showArrow = TRUE;
-                arrowColor = TEXT_COLOR_GREEN;
-            }
-            else if (effectiveness < UQ_4_12(1.0))
-            {
-                showArrow = TRUE;
-                arrowColor = TEXT_COLOR_RED;
-            }
-        }
-    }
-
-    if (showArrow)
-    {
-        arrowText = gStringVar4;
-        *arrowText++ = EXT_CTRL_CODE_BEGIN;
-        *arrowText++ = EXT_CTRL_CODE_COLOR;
-        *arrowText++ = arrowColor;
-        *arrowText++ = TEXT_COLOR_TRANSPARENT;
-        *arrowText++ = TEXT_COLOR_DARK_GRAY;
-        if (effectiveness > UQ_4_12(1.0))
-            arrowText = StringCopy(arrowText, sText_UpArrow);
-        else
-            arrowText = StringCopy(arrowText, sText_DownArrow);
-        AddTextPrinterParameterized(10, 7, gStringVar4, 54, 8, 0, NULL);
-        CopyWindowToVram(10, 3);
-    }
 }
 
 static void MoveSelectionCreateCursorAt(u8 cursorPosition, u8 arg1)
