@@ -1704,12 +1704,10 @@ static void MoveSelectionDisplayMoveType(void)
     static const u8 sText_UpArrow[] = _("{UP_ARROW}");
     static const u8 sText_DownArrow[] = _("{DOWN_ARROW}");
     static const u8 sText_ImmunityX[] = _("X");
-    static const u8 sText_Space[] = _(" ");
     u8 *txtPtr;
     const u8 *indicator = NULL;
     u8 type, target, rightTarget, indicatorColor;
     u16 move, effectiveness, rightEffectiveness;
-    u16 paneWidth, spaceWidth, indicatorWidth, currentWidth;
     bool32 bothOpponentsPresent;
     struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct*)(&gBattleResources->bufferA[gActiveBattler][4]);
     move = moveInfo->moves[gMoveSelectionCursor[gActiveBattler]];
@@ -1798,9 +1796,9 @@ static void MoveSelectionDisplayMoveType(void)
         }
     }
 
-    // Preserve the vanilla type label, then draw the indicator on its second
-    // line. Rendering it in the same text pass prevents a later pane refresh
-    // from erasing the symbol.
+    // Preserve the vanilla type label. Place the effectiveness symbol in the
+    // lower-right of the same pane and text pass so it cannot be clipped by a
+    // newline or erased by a later redraw.
     txtPtr = StringCopy(gDisplayedStringBattle, gText_MoveInterfaceType);
     *txtPtr++ = EXT_CTRL_CODE_BEGIN;
     *txtPtr++ = EXT_CTRL_CODE_SIZE;
@@ -1808,24 +1806,20 @@ static void MoveSelectionDisplayMoveType(void)
     txtPtr = StringCopy(txtPtr, gTypeNames[type]);
     if (indicator != NULL)
     {
-        *txtPtr++ = CHAR_NEWLINE;
-        paneWidth = GetWindowAttribute(10, WINDOW_WIDTH) * 8;
-        spaceWidth = GetStringWidth(7, sText_Space, 0);
-        indicatorWidth = GetStringWidth(7, indicator, 0);
-        currentWidth = 0;
-        if (spaceWidth != 0)
-        {
-            while (currentWidth + spaceWidth + indicatorWidth <= paneWidth - 2)
-            {
-                *txtPtr++ = CHAR_SPACE;
-                currentWidth += spaceWidth;
-            }
-        }
+        *txtPtr++ = EXT_CTRL_CODE_BEGIN;
+        *txtPtr++ = EXT_CTRL_CODE_SHIFT_TEXT;
+        *txtPtr++ = 55;
+        *txtPtr++ = EXT_CTRL_CODE_BEGIN;
+        *txtPtr++ = EXT_CTRL_CODE_SHIFT_DOWN;
+        *txtPtr++ = 7;
         *txtPtr++ = EXT_CTRL_CODE_BEGIN;
         *txtPtr++ = EXT_CTRL_CODE_COLOR;
         *txtPtr++ = indicatorColor;
         *txtPtr++ = TEXT_COLOR_TRANSPARENT;
         *txtPtr++ = TEXT_COLOR_DARK_GRAY;
+        *txtPtr++ = EXT_CTRL_CODE_BEGIN;
+        *txtPtr++ = EXT_CTRL_CODE_SIZE;
+        *txtPtr++ = 1;
         txtPtr = StringCopy(txtPtr, indicator);
     }
     *txtPtr = EOS;
