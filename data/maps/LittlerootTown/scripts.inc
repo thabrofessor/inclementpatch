@@ -173,13 +173,15 @@ LittlerootTown_EventScript_GoInsideWithMom:: @ 81E7F17
 	msgbox LittlerootTown_Text_DiagDoorApproachStart, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_MOM, LittlerootTown_Movement_MomApproachDoor
+	msgbox LittlerootTown_Text_DiagMomMovementQueued, MSGBOX_DEFAULT
+	closemessage
 	applymovement OBJ_EVENT_ID_PLAYER, LittlerootTown_Movement_PlayerApproachDoor
+	msgbox LittlerootTown_Text_DiagPlayerMovementQueued, MSGBOX_DEFAULT
+	closemessage
 	waitmovement 0
 	msgbox LittlerootTown_Text_DiagDoorApproachDone, MSGBOX_DEFAULT
 	closemessage
 	opendoor VAR_0x8004, VAR_0x8005
-	msgbox LittlerootTown_Text_DiagDoorCommandReturned, MSGBOX_DEFAULT
-	closemessage
 	waitdooranim
 	msgbox LittlerootTown_Text_DiagDoorOpened, MSGBOX_DEFAULT
 	closemessage
@@ -1133,11 +1135,14 @@ LittlerootTown_Text_OurNewHomeLetsGoInside: @ 81E86BC
 LittlerootTown_Text_DiagDoorApproachStart:
 	.string "DIAG A: Starting the doorway approach.$"
 
+LittlerootTown_Text_DiagMomMovementQueued:
+	.string "DIAG A1: Mom movement queued.$"
+
+LittlerootTown_Text_DiagPlayerMovementQueued:
+	.string "DIAG A2: Player movement queued.$"
+
 LittlerootTown_Text_DiagDoorApproachDone:
 	.string "DIAG B: Doorway approach finished.$"
-
-LittlerootTown_Text_DiagDoorCommandReturned:
-	.string "DIAG B1: Door command returned.$"
 
 LittlerootTown_Text_DiagDoorOpened:
 	.string "DIAG C: Door animation finished.$"
