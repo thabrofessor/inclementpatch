@@ -175,12 +175,16 @@ LittlerootTown_EventScript_GoInsideWithMom:: @ 81E7F17
 	applymovement LOCALID_MOM, LittlerootTown_Movement_MomApproachDoor
 	msgbox LittlerootTown_Text_DiagMomMovementQueued, MSGBOX_DEFAULT
 	closemessage
-	applymovement OBJ_EVENT_ID_PLAYER, LittlerootTown_Movement_PlayerApproachDoor
-	msgbox LittlerootTown_Text_DiagPlayerMovementQueued, MSGBOX_DEFAULT
-	closemessage
 	waitmovement LOCALID_MOM
 	msgbox LittlerootTown_Text_DiagMomMovementFinished, MSGBOX_DEFAULT
 	closemessage
+	applymovement OBJ_EVENT_ID_PLAYER, LittlerootTown_Movement_PlayerApproachDoor
+	msgbox LittlerootTown_Text_DiagPlayerMovementQueued, MSGBOX_DEFAULT
+	closemessage
+	waitmovement OBJ_EVENT_ID_PLAYER
+	msgbox LittlerootTown_Text_DiagPlayerMovementFinished, MSGBOX_DEFAULT
+	closemessage
+	applymovement OBJ_EVENT_ID_PLAYER, LittlerootTown_Movement_PlayerFaceDoor
 	waitmovement OBJ_EVENT_ID_PLAYER
 	msgbox LittlerootTown_Text_DiagDoorApproachDone, MSGBOX_DEFAULT
 	closemessage
@@ -226,6 +230,9 @@ LittlerootTown_Movement_PlayerApproachDoor: @ 81E7FA4
 	delay_16
 	delay_8
 	walk_right
+	step_end
+
+LittlerootTown_Movement_PlayerFaceDoor:
 	face_up
 	step_end
 
@@ -1146,6 +1153,9 @@ LittlerootTown_Text_DiagPlayerMovementQueued:
 
 LittlerootTown_Text_DiagMomMovementFinished:
 	.string "DIAG A3: Mom movement finished.$"
+
+LittlerootTown_Text_DiagPlayerMovementFinished:
+	.string "DIAG A4: Player movement finished.$"
 
 LittlerootTown_Text_DiagDoorApproachDone:
 	.string "DIAG B: Doorway approach finished.$"
