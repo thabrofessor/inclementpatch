@@ -163,13 +163,13 @@ PlayersHouse_1F_EventScript_PetalburgGymReportMale::
 	applymovement VAR_0x8005, Common_Movement_WalkInPlaceFastestRight
 	waitmovement 0
 	call PlayersHouse_1F_EventScript_MomNoticeGymBroadcast
-	setobjectxy OBJ_EVENT_ID_PLAYER, 5, 4
+	setobjectxy OBJ_EVENT_ID_PLAYER, 5, 5
 	playbgm MUS_ENCOUNTER_INTERVIEWER, FALSE
 	msgbox PlayersHouse_1F_Text_MaybeDadWillBeOn, MSGBOX_DEFAULT
 	closemessage
 	applymovement VAR_0x8005, PlayersHouse_1F_Movement_MomMakeRoomToSeeTVMale
 	waitmovement 0
-	setobjectxy OBJ_EVENT_ID_PLAYER, 4, 4
+	setobjectxy OBJ_EVENT_ID_PLAYER, 4, 5
 	call PlayersHouse_1F_EventScript_WatchGymBroadcast
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_WEST
 	msgbox PlayersHouse_1F_Text_ItsOverWeMissedHim, MSGBOX_DEFAULT
@@ -185,13 +185,13 @@ PlayersHouse_1F_EventScript_PetalburgGymReportFemale::
 	applymovement VAR_0x8005, Common_Movement_WalkInPlaceFastestLeft
 	waitmovement 0
 	call PlayersHouse_1F_EventScript_MomNoticeGymBroadcast
-	setobjectxy OBJ_EVENT_ID_PLAYER, 5, 4
+	setobjectxy OBJ_EVENT_ID_PLAYER, 5, 5
 	playbgm MUS_ENCOUNTER_INTERVIEWER, FALSE
 	msgbox PlayersHouse_1F_Text_MaybeDadWillBeOn, MSGBOX_DEFAULT
 	closemessage
 	applymovement VAR_0x8005, PlayersHouse_1F_Movement_MomMakeRoomToSeeTVFemale
 	waitmovement 0
-	setobjectxy OBJ_EVENT_ID_PLAYER, 6, 4
+	setobjectxy OBJ_EVENT_ID_PLAYER, 6, 5
 	call PlayersHouse_1F_EventScript_WatchGymBroadcast
 	turnobject OBJ_EVENT_ID_PLAYER, DIR_EAST
 	msgbox PlayersHouse_1F_Text_ItsOverWeMissedHim, MSGBOX_DEFAULT
