@@ -227,9 +227,7 @@ LittlerootTown_Movement_MomEnterHouse: @ 81E7FA1
 	step_end
 
 LittlerootTown_Movement_PlayerApproachDoor: @ 81E7FA4
-	delay_16
-	delay_8
-	walk_right
+	jump_right
 	step_end
 
 LittlerootTown_Movement_PlayerFaceDoor:
