@@ -226,7 +226,7 @@ LittlerootTown_Movement_PlayerApproachDoor: @ 81E7FA4
 	delay_16
 	delay_8
 	walk_right
-	walk_in_place_fastest_up
+	face_up
 	step_end
 
 LittlerootTown_Movement_PlayerEnterHouse: @ 81E7FA9
