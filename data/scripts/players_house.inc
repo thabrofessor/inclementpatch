@@ -17,33 +17,39 @@ PlayersHouse_1F_EventScript_EnterHouseMovingIn::
 	call_if_eq PlayersHouse_1F_EventScript_MomFacePlayerMovingInFemale
 	msgbox PlayersHouse_1F_Text_MoversPokemonGoSetClock, MSGBOX_DEFAULT
 	closemessage
+	compare VAR_0x8005, MALE
+	call_if_eq PlayersHouse_1F_EventScript_SetPlayerPositionInsideMale
+	compare VAR_0x8005, FEMALE
+	call_if_eq PlayersHouse_1F_EventScript_SetPlayerPositionInsideFemale
 	setvar VAR_LITTLEROOT_INTRO_STATE, 4
-	applymovement OBJ_EVENT_ID_PLAYER, PlayersHouse_1F_Movement_PlayerWalkIn
-	applymovement VAR_0x8004, Common_Movement_WalkInPlaceFastestUp
-	waitmovement 0
+	turnobject VAR_0x8004, DIR_NORTH
 	releaseall
 	end
 
 PlayersHouse_1F_EventScript_MomFacePlayerMovingInMale::
-	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_WalkInPlaceFastestRight
-	waitmovement 0
+	turnobject OBJ_EVENT_ID_PLAYER, DIR_EAST
 	return
 
 PlayersHouse_1F_EventScript_MomFacePlayerMovingInFemale::
-	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_WalkInPlaceFastestLeft
-	waitmovement 0
+	turnobject OBJ_EVENT_ID_PLAYER, DIR_WEST
 	return
 
-PlayersHouse_1F_Movement_PlayerWalkIn:
-	walk_up
-	step_end
+PlayersHouse_1F_EventScript_SetPlayerPositionInsideMale::
+	setobjectxy OBJ_EVENT_ID_PLAYER, 8, 7
+	return
+
+PlayersHouse_1F_EventScript_SetPlayerPositionInsideFemale::
+	setobjectxy OBJ_EVENT_ID_PLAYER, 2, 7
+	return
 
 PlayersHouse_1F_EventScript_MomGoSeeRoom::
 	msgbox PlayersHouse_1F_Text_ArentYouInterestedInRoom, MSGBOX_DEFAULT
 	closemessage
-	applymovement VAR_0x8004, Common_Movement_WalkInPlaceFastestUp
-	applymovement OBJ_EVENT_ID_PLAYER, PlayersHouse_1F_Movement_MovePlayerAwayFromDoor
-	waitmovement 0
+	compare VAR_0x8005, MALE
+	call_if_eq PlayersHouse_1F_EventScript_SetPlayerPositionInsideMale
+	compare VAR_0x8005, FEMALE
+	call_if_eq PlayersHouse_1F_EventScript_SetPlayerPositionInsideFemale
+	turnobject VAR_0x8004, DIR_NORTH
 	releaseall
 	end
 
