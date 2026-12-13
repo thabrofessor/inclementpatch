@@ -178,6 +178,8 @@ LittlerootTown_EventScript_GoInsideWithMom:: @ 81E7F17
 	msgbox LittlerootTown_Text_DiagDoorApproachDone, MSGBOX_DEFAULT
 	closemessage
 	opendoor VAR_0x8004, VAR_0x8005
+	msgbox LittlerootTown_Text_DiagDoorCommandReturned, MSGBOX_DEFAULT
+	closemessage
 	waitdooranim
 	msgbox LittlerootTown_Text_DiagDoorOpened, MSGBOX_DEFAULT
 	closemessage
@@ -1133,6 +1135,9 @@ LittlerootTown_Text_DiagDoorApproachStart:
 
 LittlerootTown_Text_DiagDoorApproachDone:
 	.string "DIAG B: Doorway approach finished.$"
+
+LittlerootTown_Text_DiagDoorCommandReturned:
+	.string "DIAG B1: Door command returned.$"
 
 LittlerootTown_Text_DiagDoorOpened:
 	.string "DIAG C: Door animation finished.$"
