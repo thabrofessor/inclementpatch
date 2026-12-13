@@ -126,6 +126,9 @@ LittlerootTown_OnFrame: @ 81E7EC1
 
 LittlerootTown_EventScript_StepOffTruckMale:: @ 81E7EDB
 	lockall
+	@ Latch this one-shot map script so the frame callback cannot launch it again
+	@ while the temporary movement checkpoints are being displayed.
+	setvar VAR_LITTLEROOT_INTRO_STATE, 8
 	setvar VAR_0x8004, 5
 	setvar VAR_0x8005, 8
 	call LittlerootTown_EventScript_GoInsideWithMom
@@ -137,6 +140,9 @@ LittlerootTown_EventScript_StepOffTruckMale:: @ 81E7EDB
 
 LittlerootTown_EventScript_StepOffTruckFemale:: @ 81E7EF9
 	lockall
+	@ Latch this one-shot map script so the frame callback cannot launch it again
+	@ while the temporary movement checkpoints are being displayed.
+	setvar VAR_LITTLEROOT_INTRO_STATE, 8
 	setvar VAR_0x8004, 14
 	setvar VAR_0x8005, 8
 	call LittlerootTown_EventScript_GoInsideWithMom
@@ -164,14 +170,22 @@ LittlerootTown_EventScript_GoInsideWithMom:: @ 81E7F17
 	givemon SPECIES_RATTATA, 0, ITEM_NONE
 	msgbox LittlerootTown_Text_OurNewHomeLetsGoInside, MSGBOX_DEFAULT
 	closemessage
+	msgbox LittlerootTown_Text_DiagDoorApproachStart, MSGBOX_DEFAULT
+	closemessage
 	applymovement LOCALID_MOM, LittlerootTown_Movement_MomApproachDoor
 	applymovement OBJ_EVENT_ID_PLAYER, LittlerootTown_Movement_PlayerApproachDoor
 	waitmovement 0
+	msgbox LittlerootTown_Text_DiagDoorApproachDone, MSGBOX_DEFAULT
+	closemessage
 	opendoor VAR_0x8004, VAR_0x8005
 	waitdooranim
+	msgbox LittlerootTown_Text_DiagDoorOpened, MSGBOX_DEFAULT
+	closemessage
 	applymovement LOCALID_MOM, LittlerootTown_Movement_MomEnterHouse
 	applymovement OBJ_EVENT_ID_PLAYER, LittlerootTown_Movement_PlayerEnterHouse
 	waitmovement 0
+	msgbox LittlerootTown_Text_DiagEnterMovementDone, MSGBOX_DEFAULT
+	closemessage
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE
 	setvar VAR_LITTLEROOT_INTRO_STATE, 3
 	hideobjectat OBJ_EVENT_ID_PLAYER, 0
@@ -1112,6 +1126,19 @@ LittlerootTown_Text_OurNewHomeLetsGoInside: @ 81E86BC
 	.string "an easy place to live, don't you think?\p"
 	.string "And, you get your own room, {PLAYER}!\n"
 	.string "Let's go inside.$"
+
+@ Temporary checkpoints to identify which doorway movement or wait stalls.
+LittlerootTown_Text_DiagDoorApproachStart:
+	.string "DIAG A: Starting the doorway approach.$"
+
+LittlerootTown_Text_DiagDoorApproachDone:
+	.string "DIAG B: Doorway approach finished.$"
+
+LittlerootTown_Text_DiagDoorOpened:
+	.string "DIAG C: Door animation finished.$"
+
+LittlerootTown_Text_DiagEnterMovementDone:
+	.string "DIAG D: Entry movement finished.$"
 
 LittlerootTown_Text_WaitPlayer: @ 81E87E1
 	.string "Mom: Wait, {PLAYER}!$"
