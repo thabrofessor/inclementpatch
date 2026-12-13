@@ -178,7 +178,10 @@ LittlerootTown_EventScript_GoInsideWithMom:: @ 81E7F17
 	applymovement OBJ_EVENT_ID_PLAYER, LittlerootTown_Movement_PlayerApproachDoor
 	msgbox LittlerootTown_Text_DiagPlayerMovementQueued, MSGBOX_DEFAULT
 	closemessage
-	waitmovement 0
+	waitmovement LOCALID_MOM
+	msgbox LittlerootTown_Text_DiagMomMovementFinished, MSGBOX_DEFAULT
+	closemessage
+	waitmovement OBJ_EVENT_ID_PLAYER
 	msgbox LittlerootTown_Text_DiagDoorApproachDone, MSGBOX_DEFAULT
 	closemessage
 	opendoor VAR_0x8004, VAR_0x8005
@@ -1140,6 +1143,9 @@ LittlerootTown_Text_DiagMomMovementQueued:
 
 LittlerootTown_Text_DiagPlayerMovementQueued:
 	.string "DIAG A2: Player movement queued.$"
+
+LittlerootTown_Text_DiagMomMovementFinished:
+	.string "DIAG A3: Mom movement finished.$"
 
 LittlerootTown_Text_DiagDoorApproachDone:
 	.string "DIAG B: Doorway approach finished.$"
