@@ -8,7 +8,6 @@
 #include "battle_message.h"
 #include "battle_setup.h"
 #include "battle_tv.h"
-#include "battle_util.h"
 #include "battle_main.h"
 #include "bg.h"
 #include "data.h"
@@ -34,10 +33,8 @@
 #include "text.h"
 #include "util.h"
 #include "window.h"
-#include "constants/abilities.h"
 #include "constants/battle_anim.h"
 #include "constants/battle_config.h"
-#include "constants/hold_effects.h"
 #include "constants/items.h"
 #include "constants/moves.h"
 #include "constants/party_menu.h"
@@ -1667,11 +1664,10 @@ static void MoveSelectionDisplayMoveNames(void)
 
     for (i = 0; i < MAX_MON_MOVES; i++)
     {
-        u16 move = moveInfo->moves[i];
         MoveSelectionDestroyCursorAt(i);
-        StringCopy(gDisplayedStringBattle, gMoveNames[move]);
+        StringCopy(gDisplayedStringBattle, gMoveNames[moveInfo->moves[i]]);
         BattlePutTextOnWindow(gDisplayedStringBattle, i + 3);
-        if (move != MOVE_NONE)
+        if (moveInfo->moves[i] != MOVE_NONE)
             gNumberOfMovesToChoose++;
     }
 }
@@ -1701,128 +1697,15 @@ static void MoveSelectionDisplayPpNumber(void)
 
 static void MoveSelectionDisplayMoveType(void)
 {
-    static const u8 sText_UpArrow[] = _("{UP_ARROW}");
-    static const u8 sText_DownArrow[] = _("{DOWN_ARROW}");
-    static const u8 sText_ImmunityX[] = _("X");
     u8 *txtPtr;
-    const u8 *indicator = NULL;
-    u8 type, target, rightTarget, indicatorColor;
-    u16 move, effectiveness, rightEffectiveness;
-    bool32 bothOpponentsPresent;
     struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct*)(&gBattleResources->bufferA[gActiveBattler][4]);
-    move = moveInfo->moves[gMoveSelectionCursor[gActiveBattler]];
-    if (move == MOVE_NONE)
-        return;
 
-    type = gBattleMoves[move].type;
-    if (!IS_MOVE_STATUS(move)
-     || ((gBattleMoves[move].flags & FLAG_POWDER)
-      && !(gBattleMoves[move].target & MOVE_TARGET_USER)))
-    {
-        u8 leftTarget = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);
-        rightTarget = GetBattlerAtPosition(B_POSITION_OPPONENT_RIGHT);
-        bothOpponentsPresent = !(gAbsentBattlerFlags & gBitTable[leftTarget])
-                            && !(gAbsentBattlerFlags & gBitTable[rightTarget]);
-        target = (gAbsentBattlerFlags & gBitTable[leftTarget]) ? rightTarget : leftTarget;
-
-        // Status moves only get an indicator for a known immunity. Powder
-        // moves are blocked by Grass types (and the same defenses checked by
-        // the battle's powder-move cancellation logic).
-        if (IS_MOVE_STATUS(move))
-        {
-            if (gBattleMoves[move].flags & FLAG_POWDER)
-            {
-                effectiveness = UQ_4_12(1.0);
-                if ((B_POWDER_GRASS >= GEN_6 && IS_BATTLER_OF_TYPE(target, TYPE_GRASS))
-                 || GetBattlerAbility(target) == ABILITY_OVERCOAT
-                 || GetBattlerHoldEffect(target, TRUE) == HOLD_EFFECT_SAFETY_GOGGLES)
-                    effectiveness = UQ_4_12(0.0);
-            }
-        }
-        else
-        {
-            effectiveness = CalcTypeEffectivenessMultiplier(move, type, gActiveBattler, target, FALSE);
-        }
-
-        rightEffectiveness = effectiveness;
-        if (bothOpponentsPresent)
-        {
-            if (IS_MOVE_STATUS(move))
-            {
-                if (gBattleMoves[move].flags & FLAG_POWDER)
-                {
-                    rightEffectiveness = UQ_4_12(1.0);
-                    if ((B_POWDER_GRASS >= GEN_6 && IS_BATTLER_OF_TYPE(rightTarget, TYPE_GRASS))
-                     || GetBattlerAbility(rightTarget) == ABILITY_OVERCOAT
-                     || GetBattlerHoldEffect(rightTarget, TRUE) == HOLD_EFFECT_SAFETY_GOGGLES)
-                        rightEffectiveness = UQ_4_12(0.0);
-                }
-            }
-            else
-            {
-                rightEffectiveness = CalcTypeEffectivenessMultiplier(move, type, gActiveBattler, rightTarget, FALSE);
-            }
-        }
-
-        // If the two visible opponents produce different results, leave the
-        // indicator blank until a single target is known.
-        if (effectiveness == rightEffectiveness)
-        {
-            if (effectiveness == UQ_4_12(0.0))
-            {
-                indicator = sText_ImmunityX;
-                indicatorColor = TEXT_COLOR_RED;
-            }
-            else if (effectiveness >= UQ_4_12(4.0))
-            {
-                indicator = sText_UpArrow;
-                indicatorColor = TEXT_COLOR_GREEN;
-            }
-            else if (effectiveness >= UQ_4_12(2.0))
-            {
-                indicator = sText_UpArrow;
-                indicatorColor = TEXT_COLOR_BLUE;
-            }
-            else if (effectiveness <= UQ_4_12(0.25))
-            {
-                indicator = sText_DownArrow;
-                indicatorColor = TEXT_COLOR_RED;
-            }
-            else if (effectiveness < UQ_4_12(1.0))
-            {
-                indicator = sText_DownArrow;
-                indicatorColor = TEXT_DYNAMIC_COLOR_1;
-            }
-        }
-    }
-
-    // Preserve the vanilla type label. Place the effectiveness symbol in the
-    // lower-right of the same pane and text pass so it cannot be clipped by a
-    // newline or erased by a later redraw.
     txtPtr = StringCopy(gDisplayedStringBattle, gText_MoveInterfaceType);
-    *txtPtr++ = EXT_CTRL_CODE_BEGIN;
-    *txtPtr++ = EXT_CTRL_CODE_SIZE;
-    *txtPtr++ = 1;
-    txtPtr = StringCopy(txtPtr, gTypeNames[type]);
-    if (indicator != NULL)
-    {
-        *txtPtr++ = EXT_CTRL_CODE_BEGIN;
-        *txtPtr++ = EXT_CTRL_CODE_SHIFT_TEXT;
-        *txtPtr++ = 55;
-        *txtPtr++ = EXT_CTRL_CODE_BEGIN;
-        *txtPtr++ = EXT_CTRL_CODE_SHIFT_DOWN;
-        *txtPtr++ = 7;
-        *txtPtr++ = EXT_CTRL_CODE_BEGIN;
-        *txtPtr++ = EXT_CTRL_CODE_COLOR;
-        *txtPtr++ = indicatorColor;
-        *txtPtr++ = TEXT_COLOR_TRANSPARENT;
-        *txtPtr++ = TEXT_COLOR_DARK_GRAY;
-        *txtPtr++ = EXT_CTRL_CODE_BEGIN;
-        *txtPtr++ = EXT_CTRL_CODE_SIZE;
-        *txtPtr++ = 1;
-        txtPtr = StringCopy(txtPtr, indicator);
-    }
-    *txtPtr = EOS;
+    *(txtPtr)++ = EXT_CTRL_CODE_BEGIN;
+    *(txtPtr)++ = EXT_CTRL_CODE_SIZE;
+    *(txtPtr)++ = 1;
+
+    StringCopy(txtPtr, gTypeNames[gBattleMoves[moveInfo->moves[gMoveSelectionCursor[gActiveBattler]]].type]);
     BattlePutTextOnWindow(gDisplayedStringBattle, 10);
 }
 
@@ -1832,7 +1715,7 @@ static void MoveSelectionCreateCursorAt(u8 cursorPosition, u8 arg1)
     src[0] = arg1 + 1;
     src[1] = arg1 + 2;
 
-    CopyToBgTilemapBufferRect_ChangePalette(0, src, 10 * (cursorPosition & 1) + 1, 55 + (cursorPosition & 2), 1, 2, 0x11);
+    CopyToBgTilemapBufferRect_ChangePalette(0, src, 9 * (cursorPosition & 1) + 1, 55 + (cursorPosition & 2), 1, 2, 0x11);
     CopyBgTilemapBufferToVram(0);
 }
 
@@ -1842,7 +1725,7 @@ static void MoveSelectionDestroyCursorAt(u8 cursorPosition)
     src[0] = 0x1016;
     src[1] = 0x1016;
 
-    CopyToBgTilemapBufferRect_ChangePalette(0, src, 10 * (cursorPosition & 1) + 1, 55 + (cursorPosition & 2), 1, 2, 0x11);
+    CopyToBgTilemapBufferRect_ChangePalette(0, src, 9 * (cursorPosition & 1) + 1, 55 + (cursorPosition & 2), 1, 2, 0x11);
     CopyBgTilemapBufferToVram(0);
 }
 

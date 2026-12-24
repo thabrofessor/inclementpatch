@@ -17,39 +17,33 @@ PlayersHouse_1F_EventScript_EnterHouseMovingIn::
 	call_if_eq PlayersHouse_1F_EventScript_MomFacePlayerMovingInFemale
 	msgbox PlayersHouse_1F_Text_MoversPokemonGoSetClock, MSGBOX_DEFAULT
 	closemessage
-	compare VAR_0x8005, MALE
-	call_if_eq PlayersHouse_1F_EventScript_SetPlayerPositionInsideMale
-	compare VAR_0x8005, FEMALE
-	call_if_eq PlayersHouse_1F_EventScript_SetPlayerPositionInsideFemale
 	setvar VAR_LITTLEROOT_INTRO_STATE, 4
-	turnobject VAR_0x8004, DIR_NORTH
+	applymovement OBJ_EVENT_ID_PLAYER, PlayersHouse_1F_Movement_PlayerWalkIn
+	applymovement VAR_0x8004, Common_Movement_WalkInPlaceFastestUp
+	waitmovement 0
 	releaseall
 	end
 
 PlayersHouse_1F_EventScript_MomFacePlayerMovingInMale::
-	turnobject OBJ_EVENT_ID_PLAYER, DIR_EAST
+	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_WalkInPlaceFastestRight
+	waitmovement 0
 	return
 
 PlayersHouse_1F_EventScript_MomFacePlayerMovingInFemale::
-	turnobject OBJ_EVENT_ID_PLAYER, DIR_WEST
+	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_WalkInPlaceFastestLeft
+	waitmovement 0
 	return
 
-PlayersHouse_1F_EventScript_SetPlayerPositionInsideMale::
-	setobjectxy OBJ_EVENT_ID_PLAYER, 8, 7
-	return
-
-PlayersHouse_1F_EventScript_SetPlayerPositionInsideFemale::
-	setobjectxy OBJ_EVENT_ID_PLAYER, 2, 7
-	return
+PlayersHouse_1F_Movement_PlayerWalkIn:
+	walk_up
+	step_end
 
 PlayersHouse_1F_EventScript_MomGoSeeRoom::
 	msgbox PlayersHouse_1F_Text_ArentYouInterestedInRoom, MSGBOX_DEFAULT
 	closemessage
-	compare VAR_0x8005, MALE
-	call_if_eq PlayersHouse_1F_EventScript_SetPlayerPositionInsideMale
-	compare VAR_0x8005, FEMALE
-	call_if_eq PlayersHouse_1F_EventScript_SetPlayerPositionInsideFemale
-	turnobject VAR_0x8004, DIR_NORTH
+	applymovement VAR_0x8004, Common_Movement_WalkInPlaceFastestUp
+	applymovement OBJ_EVENT_ID_PLAYER, PlayersHouse_1F_Movement_MovePlayerAwayFromDoor
+	waitmovement 0
 	releaseall
 	end
 
@@ -163,15 +157,18 @@ PlayersHouse_1F_EventScript_PetalburgGymReportMale::
 	applymovement VAR_0x8005, Common_Movement_WalkInPlaceFastestRight
 	waitmovement 0
 	call PlayersHouse_1F_EventScript_MomNoticeGymBroadcast
-	setobjectxy OBJ_EVENT_ID_PLAYER, 5, 5
+	applymovement OBJ_EVENT_ID_PLAYER, PlayersHouse_1F_Movement_PlayerApproachTVForGymMale
+	waitmovement 0
 	playbgm MUS_ENCOUNTER_INTERVIEWER, FALSE
 	msgbox PlayersHouse_1F_Text_MaybeDadWillBeOn, MSGBOX_DEFAULT
 	closemessage
 	applymovement VAR_0x8005, PlayersHouse_1F_Movement_MomMakeRoomToSeeTVMale
 	waitmovement 0
-	setobjectxy OBJ_EVENT_ID_PLAYER, 4, 5
+	applymovement OBJ_EVENT_ID_PLAYER, PlayersHouse_1F_Movement_PlayerMoveToTVMale
+	waitmovement 0
 	call PlayersHouse_1F_EventScript_WatchGymBroadcast
-	turnobject OBJ_EVENT_ID_PLAYER, DIR_WEST
+	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_WalkInPlaceFastestLeft
+	waitmovement 0
 	msgbox PlayersHouse_1F_Text_ItsOverWeMissedHim, MSGBOX_DEFAULT
 	msgbox PlayersHouse_1F_Text_GoIntroduceYourselfNextDoor, MSGBOX_DEFAULT
 	closemessage
@@ -185,15 +182,18 @@ PlayersHouse_1F_EventScript_PetalburgGymReportFemale::
 	applymovement VAR_0x8005, Common_Movement_WalkInPlaceFastestLeft
 	waitmovement 0
 	call PlayersHouse_1F_EventScript_MomNoticeGymBroadcast
-	setobjectxy OBJ_EVENT_ID_PLAYER, 5, 5
+	applymovement OBJ_EVENT_ID_PLAYER, PlayersHouse_1F_Movement_PlayerApproachTVForGymFemale
+	waitmovement 0
 	playbgm MUS_ENCOUNTER_INTERVIEWER, FALSE
 	msgbox PlayersHouse_1F_Text_MaybeDadWillBeOn, MSGBOX_DEFAULT
 	closemessage
 	applymovement VAR_0x8005, PlayersHouse_1F_Movement_MomMakeRoomToSeeTVFemale
 	waitmovement 0
-	setobjectxy OBJ_EVENT_ID_PLAYER, 6, 5
+	applymovement OBJ_EVENT_ID_PLAYER, PlayersHouse_1F_Movement_PlayerMoveToTVFemale
+	waitmovement 0
 	call PlayersHouse_1F_EventScript_WatchGymBroadcast
-	turnobject OBJ_EVENT_ID_PLAYER, DIR_EAST
+	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_WalkInPlaceFastestRight
+	waitmovement 0
 	msgbox PlayersHouse_1F_Text_ItsOverWeMissedHim, MSGBOX_DEFAULT
 	msgbox PlayersHouse_1F_Text_GoIntroduceYourselfNextDoor, MSGBOX_DEFAULT
 	closemessage
@@ -214,7 +214,8 @@ PlayersHouse_1F_EventScript_MomNoticeGymBroadcast::
 	return
 
 PlayersHouse_1F_EventScript_WatchGymBroadcast::
-	turnobject OBJ_EVENT_ID_PLAYER, DIR_NORTH
+	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_WalkInPlaceFastestUp
+	waitmovement 0
 	msgbox PlayersHouse_1F_Text_ReportFromPetalburgGym, MSGBOX_DEFAULT
 	fadedefaultbgm
 	special TurnOffTVScreen
@@ -399,6 +400,34 @@ PlayersHouse_1F_EventScript_Vigoroth2::
 	waitmoncry
 	release
 	end
+
+PlayersHouse_1F_Movement_PlayerApproachTVForGymMale:
+	walk_down
+	walk_down
+	walk_left
+	walk_left
+	walk_left
+	step_end
+
+PlayersHouse_1F_Movement_PlayerMoveToTVMale:
+	walk_left
+	step_end
+
+PlayersHouse_1F_Movement_PlayerApproachTVForGymFemale:
+	walk_down
+	walk_down
+	walk_right
+	walk_right
+	walk_right
+	step_end
+
+PlayersHouse_1F_Movement_PlayerMoveToTVFemale:
+	walk_right
+	step_end
+
+PlayersHouse_1F_Movement_MovePlayerAwayFromDoor:
+	walk_up
+	step_end
 
 PlayersHouse_1F_EventScript_GetSSTicketAndSeeLatiTV::
 	lockall

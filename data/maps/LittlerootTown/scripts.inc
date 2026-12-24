@@ -126,8 +126,6 @@ LittlerootTown_OnFrame: @ 81E7EC1
 
 LittlerootTown_EventScript_StepOffTruckMale:: @ 81E7EDB
 	lockall
-	@ Latch this one-shot map script while the intro cutscene is running.
-	setvar VAR_LITTLEROOT_INTRO_STATE, 8
 	setvar VAR_0x8004, 5
 	setvar VAR_0x8005, 8
 	call LittlerootTown_EventScript_GoInsideWithMom
@@ -139,8 +137,6 @@ LittlerootTown_EventScript_StepOffTruckMale:: @ 81E7EDB
 
 LittlerootTown_EventScript_StepOffTruckFemale:: @ 81E7EF9
 	lockall
-	@ Latch this one-shot map script while the intro cutscene is running.
-	setvar VAR_LITTLEROOT_INTRO_STATE, 8
 	setvar VAR_0x8004, 14
 	setvar VAR_0x8005, 8
 	call LittlerootTown_EventScript_GoInsideWithMom
@@ -168,13 +164,14 @@ LittlerootTown_EventScript_GoInsideWithMom:: @ 81E7F17
 	givemon SPECIES_RATTATA, 0, ITEM_NONE
 	msgbox LittlerootTown_Text_OurNewHomeLetsGoInside, MSGBOX_DEFAULT
 	closemessage
-	turnobject OBJ_EVENT_ID_PLAYER, DIR_NORTH
 	applymovement LOCALID_MOM, LittlerootTown_Movement_MomApproachDoor
-	waitmovement LOCALID_MOM
+	applymovement OBJ_EVENT_ID_PLAYER, LittlerootTown_Movement_PlayerApproachDoor
+	waitmovement 0
 	opendoor VAR_0x8004, VAR_0x8005
 	waitdooranim
 	applymovement LOCALID_MOM, LittlerootTown_Movement_MomEnterHouse
-	waitmovement LOCALID_MOM
+	applymovement OBJ_EVENT_ID_PLAYER, LittlerootTown_Movement_PlayerEnterHouse
+	waitmovement 0
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE
 	setvar VAR_LITTLEROOT_INTRO_STATE, 3
 	hideobjectat OBJ_EVENT_ID_PLAYER, 0
@@ -202,6 +199,18 @@ LittlerootTown_Movement_MomApproachDoor: @ 81E7F9D
 LittlerootTown_Movement_MomEnterHouse: @ 81E7FA1
 	walk_up
 	set_invisible
+	step_end
+
+LittlerootTown_Movement_PlayerApproachDoor: @ 81E7FA4
+	delay_16
+	delay_8
+	walk_right
+	walk_in_place_fastest_up
+	step_end
+
+LittlerootTown_Movement_PlayerEnterHouse: @ 81E7FA9
+	walk_up
+	walk_up
 	step_end
 
 LittlerootTown_Movement_PlayerStepOffTruck: @ 81E7FAC

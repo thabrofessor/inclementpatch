@@ -25,7 +25,6 @@
 #include "constants/songs.h"
 #include "constants/trainers.h"
 #include "constants/battle_anim.h"
-#include "constants/rgb.h"
 
 struct BattleBackground
 {
@@ -38,16 +37,6 @@ struct BattleBackground
 
 // .rodata
 static const u16 sUnrefArray[] = {0x0300, 0x0000}; //OamData?
-
-// Palette for the move slots and effectiveness indicator. The move slots keep
-// the usual white/dark text colors; unused text indices provide indicator colors.
-static const u16 sBattleMoveInfoTextPalette[] =
-{
-    RGB(0, 0, 0),       RGB(31, 0, 0),     RGB(16, 0, 0),     RGB(31, 20, 12),
-    RGB(31, 0, 0),      RGB(31, 16, 0),    RGB(0, 31, 0),     RGB(16, 31, 0),
-    RGB(0, 16, 31),     RGB(16, 24, 31),   RGB(31, 31, 0),    RGB(16, 16, 16),
-    RGB(9, 9, 9),       RGB(9, 9, 9),     RGB(31, 31, 31),   RGB(26, 26, 25),
-};
 
 static const struct OamData sVsLetter_V_OamData =
 {
@@ -205,37 +194,37 @@ static const struct WindowTemplate gStandardBattleWindowTemplates[] =
         .bg = 0,
         .tilemapLeft = 2,
         .tilemapTop = 55,
-        .width = 9,
+        .width = 8,
         .height = 2,
-        .paletteNum = 6,
+        .paletteNum = 5,
         .baseBlock = 0x0300,
     },
     { // 4 Top right move
         .bg = 0,
-        .tilemapLeft = 12,
+        .tilemapLeft = 11,
         .tilemapTop = 55,
-        .width = 9,
+        .width = 8,
         .height = 2,
-        .paletteNum = 6,
-        .baseBlock = 0x0312,
+        .paletteNum = 5,
+        .baseBlock = 0x0310,
     },
     { // 5 Bottom left move
         .bg = 0,
         .tilemapLeft = 2,
         .tilemapTop = 57,
-        .width = 9,
+        .width = 8,
         .height = 2,
-        .paletteNum = 6,
-        .baseBlock = 0x0324,
+        .paletteNum = 5,
+        .baseBlock = 0x0320,
     },
     { // 6 Bottom right move
         .bg = 0,
-        .tilemapLeft = 12,
+        .tilemapLeft = 11,
         .tilemapTop = 57,
-        .width = 9,
+        .width = 8,
         .height = 2,
-        .paletteNum = 6,
-        .baseBlock = 0x0336,
+        .paletteNum = 5,
+        .baseBlock = 0x0330,
     },
     {
         .bg = 0,
@@ -270,7 +259,7 @@ static const struct WindowTemplate gStandardBattleWindowTemplates[] =
         .tilemapTop = 57,
         .width = 8,
         .height = 2,
-        .paletteNum = 6,
+        .paletteNum = 5,
         .baseBlock = 0x02a0,
     },
     {
@@ -426,37 +415,37 @@ static const struct WindowTemplate gBattleArenaWindowTemplates[] =
         .bg = 0,
         .tilemapLeft = 2,
         .tilemapTop = 55,
-        .width = 9,
+        .width = 8,
         .height = 2,
-        .paletteNum = 6,
+        .paletteNum = 5,
         .baseBlock = 0x0300,
     },
     {
         .bg = 0,
-        .tilemapLeft = 12,
+        .tilemapLeft = 11,
         .tilemapTop = 55,
-        .width = 9,
+        .width = 8,
         .height = 2,
-        .paletteNum = 6,
-        .baseBlock = 0x0312,
+        .paletteNum = 5,
+        .baseBlock = 0x0310,
     },
     {
         .bg = 0,
         .tilemapLeft = 2,
         .tilemapTop = 57,
-        .width = 9,
+        .width = 8,
         .height = 2,
-        .paletteNum = 6,
-        .baseBlock = 0x0324,
+        .paletteNum = 5,
+        .baseBlock = 0x0320,
     },
     {
         .bg = 0,
-        .tilemapLeft = 12,
+        .tilemapLeft = 11,
         .tilemapTop = 57,
-        .width = 9,
+        .width = 8,
         .height = 2,
-        .paletteNum = 6,
-        .baseBlock = 0x0336,
+        .paletteNum = 5,
+        .baseBlock = 0x0330,
     },
     {
         .bg = 0,
@@ -491,7 +480,7 @@ static const struct WindowTemplate gBattleArenaWindowTemplates[] =
         .tilemapTop = 57,
         .width = 8,
         .height = 2,
-        .paletteNum = 6,
+        .paletteNum = 5,
         .baseBlock = 0x02a0,
     },
     {
@@ -759,8 +748,6 @@ void LoadBattleMenuWindowGfx(void)
     LoadUserWindowBorderGfx(2, 0x12, 0x10);
     LoadUserWindowBorderGfx(2, 0x22, 0x10);
     LoadCompressedPalette(gBattleWindowTextPalette, 0x50, 0x20);
-    LoadCompressedPalette(gBattleWindowTextPalette, 0x60, 0x20);
-    LoadPalette(sBattleMoveInfoTextPalette, 0x60, sizeof(sBattleMoveInfoTextPalette));
 
     if (gBattleTypeFlags & BATTLE_TYPE_ARENA)
     {
