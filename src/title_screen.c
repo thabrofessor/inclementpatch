@@ -64,6 +64,9 @@ static const u32 sTitleScreenRayquazaGfx[] = INCBIN_U32("graphics/title_screen/r
 static const u32 sTitleScreenRayquazaTilemap[] = INCBIN_U32("graphics/title_screen/rayquaza.bin.lz");
 static const u32 sTitleScreenLogoShineGfx[] = INCBIN_U32("graphics/title_screen/logo_shine.4bpp.lz");
 static const u32 sTitleScreenCloudsGfx[] = INCBIN_U32("graphics/title_screen/clouds.4bpp.lz");
+static const u32 sTitleScreenBannerGfx[] = INCBIN_U32("graphics/title_screen/emerald_souls_banner_tiles.bin");
+static const u16 sTitleScreenBannerTilemap[] = INCBIN_U16("graphics/title_screen/emerald_souls_banner.bin");
+static const u16 sTitleScreenBannerPal[] = INCBIN_U16("graphics/title_screen/emerald_souls_banner_palette.bin");
 
 
 
@@ -561,6 +564,10 @@ void CB2_InitTitleScreen(void)
         // bg1
         LZ77UnCompVram(sTitleScreenCloudsGfx, (void *)(BG_CHAR_ADDR(3)));
         LZ77UnCompVram(gUnknown_08DDE458, (void *)(BG_SCREEN_ADDR(27)));
+        // The Emerald Souls banner occupies character blocks 1 and 2 and uses screen block 26.
+        CpuCopy16(sTitleScreenBannerGfx, (void *)(BG_CHAR_ADDR(1)), sizeof(sTitleScreenBannerGfx));
+        CpuCopy16(sTitleScreenBannerTilemap, (void *)(BG_SCREEN_ADDR(26)), sizeof(sTitleScreenBannerTilemap));
+        LoadPalette(sTitleScreenBannerPal, BG_PLTT_ID(15), PLTT_SIZE_4BPP);
         ScanlineEffect_Stop();
         ResetTasks();
         ResetSpriteData();
@@ -604,12 +611,13 @@ void CB2_InitTitleScreen(void)
         SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_LIGHTEN);
         SetGpuReg(REG_OFFSET_BLDALPHA, 0);
         SetGpuReg(REG_OFFSET_BLDY, 12);
-        SetGpuReg(REG_OFFSET_BG0CNT, BGCNT_PRIORITY(3) | BGCNT_CHARBASE(2) | BGCNT_SCREENBASE(26) | BGCNT_16COLOR | BGCNT_TXT256x256);
-        SetGpuReg(REG_OFFSET_BG1CNT, BGCNT_PRIORITY(2) | BGCNT_CHARBASE(3) | BGCNT_SCREENBASE(27) | BGCNT_16COLOR | BGCNT_TXT256x256);
+        SetGpuReg(REG_OFFSET_BG0CNT, BGCNT_PRIORITY(3) | BGCNT_CHARBASE(1) | BGCNT_SCREENBASE(26) | BGCNT_16COLOR | BGCNT_TXT512x256);
+        SetGpuReg(REG_OFFSET_BG0VOFS, 32);
         SetGpuReg(REG_OFFSET_BG2CNT, BGCNT_PRIORITY(1) | BGCNT_CHARBASE(0) | BGCNT_SCREENBASE(9) | BGCNT_256COLOR | BGCNT_AFF256x256);
         EnableInterrupts(INTR_FLAG_VBLANK);
         SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_1
                                     | DISPCNT_OBJ_1D_MAP
+                                    | DISPCNT_BG0_ON
                                     | DISPCNT_BG2_ON
                                     | DISPCNT_OBJ_ON
                                     | DISPCNT_WIN0_ON
@@ -712,6 +720,8 @@ static void Task_TitleScreenPhase2(u8 taskId)
         CreatePressStartBanner(START_BANNER_X, 108);
         CreateCopyrightBanner(START_BANNER_X, 148);
         gTasks[taskId].data[4] = 0;
+        gTasks[taskId].data[5] = 0; // Banner horizontal offset.
+        gTasks[taskId].data[6] = 0; // Banner pan direction: 0 right, 1 left.
         gTasks[taskId].func = Task_TitleScreenPhase3;
     }
 
@@ -766,8 +776,16 @@ static void Task_TitleScreenPhase3(u8 taskId)
         SetGpuReg(REG_OFFSET_BG2Y_L, 0);
         SetGpuReg(REG_OFFSET_BG2Y_H, 0);
         gTasks[taskId].tCounter++;
-        if (gTasks[taskId].tCounter & 1)
+        // Advance the title background pan every six frames instead of every
+        // other frame, making its side-to-side movement three times slower.
+        if (gTasks[taskId].tCounter % 6 == 0)
         {
+            if (gTasks[taskId].data[5] >= 272)
+                gTasks[taskId].data[6] = 1;
+            else if (gTasks[taskId].data[5] <= 0)
+                gTasks[taskId].data[6] = 0;
+            gTasks[taskId].data[5] += gTasks[taskId].data[6] ? -1 : 1;
+            SetGpuReg(REG_OFFSET_BG0HOFS, gTasks[taskId].data[5]);
             gTasks[taskId].data[4]++;
             gBattle_BG1_Y = gTasks[taskId].data[4] / 2;
             gBattle_BG1_X = 0;
