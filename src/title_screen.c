@@ -567,7 +567,7 @@ void CB2_InitTitleScreen(void)
         // The Emerald Souls banner occupies character blocks 1 and 2 and uses screen block 26.
         CpuCopy16(sTitleScreenBannerGfx, (void *)(BG_CHAR_ADDR(1)), sizeof(sTitleScreenBannerGfx));
         CpuCopy16(sTitleScreenBannerTilemap, (void *)(BG_SCREEN_ADDR(26)), sizeof(sTitleScreenBannerTilemap));
-        LoadPalette(sTitleScreenBannerPal, BG_PLTT_ID(15), PLTT_SIZE_4BPP);
+        LoadPalette(sTitleScreenBannerPal, 0xF0, 0x20);
         ScanlineEffect_Stop();
         ResetTasks();
         ResetSpriteData();
