@@ -57,8 +57,6 @@ static void SpriteCB_VersionBannerRight(struct Sprite *sprite);
 static void SpriteCB_PressStartCopyrightBanner(struct Sprite *sprite);
 
 // const rom data
-static const u16 sUnusedUnknownPal[] = INCBIN_U16("graphics/title_screen/unk_853EF78.gbapal");
-
 static const u32 sTitleScreenBannerGfx[] = INCBIN_U32("graphics/title_screen/emerald_souls_banner_tiles.bin");
 static const u16 sTitleScreenBannerTilemap[] = INCBIN_U16("graphics/title_screen/emerald_souls_banner.bin");
 static const u16 sTitleScreenBannerPal[] = INCBIN_U16("graphics/title_screen/emerald_souls_banner_palette.bin");
