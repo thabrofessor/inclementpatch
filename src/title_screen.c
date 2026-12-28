@@ -55,15 +55,49 @@ static void UpdateLegendaryMarkingColor(u8);
 static void SpriteCB_VersionBannerLeft(struct Sprite *sprite);
 static void SpriteCB_VersionBannerRight(struct Sprite *sprite);
 static void SpriteCB_PressStartCopyrightBanner(struct Sprite *sprite);
-static void SpriteCB_PokemonLogoShine(struct Sprite *sprite);
 
 // const rom data
 static const u16 sUnusedUnknownPal[] = INCBIN_U16("graphics/title_screen/unk_853EF78.gbapal");
 
-static const u32 sTitleScreenLogoShineGfx[] = INCBIN_U32("graphics/title_screen/logo_shine.4bpp.lz");
 static const u32 sTitleScreenBannerGfx[] = INCBIN_U32("graphics/title_screen/emerald_souls_banner_tiles.bin");
 static const u16 sTitleScreenBannerTilemap[] = INCBIN_U16("graphics/title_screen/emerald_souls_banner.bin");
 static const u16 sTitleScreenBannerPal[] = INCBIN_U16("graphics/title_screen/emerald_souls_banner_palette.bin");
+#define TITLE_CAMPFIRE_FRAME(n) static const u32 sCampfireFrame##n[] = INCBIN_U32("graphics/title_screen/campfire/" #n ".4bpp.lz")
+TITLE_CAMPFIRE_FRAME(00);
+TITLE_CAMPFIRE_FRAME(01);
+TITLE_CAMPFIRE_FRAME(02);
+TITLE_CAMPFIRE_FRAME(03);
+TITLE_CAMPFIRE_FRAME(04);
+TITLE_CAMPFIRE_FRAME(05);
+TITLE_CAMPFIRE_FRAME(06);
+TITLE_CAMPFIRE_FRAME(07);
+TITLE_CAMPFIRE_FRAME(08);
+TITLE_CAMPFIRE_FRAME(09);
+TITLE_CAMPFIRE_FRAME(10);
+TITLE_CAMPFIRE_FRAME(11);
+TITLE_CAMPFIRE_FRAME(12);
+TITLE_CAMPFIRE_FRAME(13);
+TITLE_CAMPFIRE_FRAME(14);
+TITLE_CAMPFIRE_FRAME(15);
+TITLE_CAMPFIRE_FRAME(16);
+TITLE_CAMPFIRE_FRAME(17);
+TITLE_CAMPFIRE_FRAME(18);
+TITLE_CAMPFIRE_FRAME(19);
+TITLE_CAMPFIRE_FRAME(20);
+TITLE_CAMPFIRE_FRAME(21);
+TITLE_CAMPFIRE_FRAME(22);
+TITLE_CAMPFIRE_FRAME(23);
+#undef TITLE_CAMPFIRE_FRAME
+static const u32 *const sCampfireFrames[] =
+{
+    sCampfireFrame00, sCampfireFrame01, sCampfireFrame02, sCampfireFrame03,
+    sCampfireFrame04, sCampfireFrame05, sCampfireFrame06, sCampfireFrame07,
+    sCampfireFrame08, sCampfireFrame09, sCampfireFrame10, sCampfireFrame11,
+    sCampfireFrame12, sCampfireFrame13, sCampfireFrame14, sCampfireFrame15,
+    sCampfireFrame16, sCampfireFrame17, sCampfireFrame18, sCampfireFrame19,
+    sCampfireFrame20, sCampfireFrame21, sCampfireFrame22, sCampfireFrame23,
+};
+static u8 sCampfireFrame;
 
 
 
@@ -306,55 +340,6 @@ static const struct SpritePalette sSpritePalette_PressStart[] =
     {},
 };
 
-static const struct OamData sPokemonLogoShineOamData =
-{
-    .y = DISPLAY_HEIGHT,
-    .affineMode = ST_OAM_AFFINE_OFF,
-    .objMode = ST_OAM_OBJ_NORMAL,
-    .mosaic = 0,
-    .bpp = ST_OAM_4BPP,
-    .shape = SPRITE_SHAPE(64x64),
-    .x = 0,
-    .matrixNum = 0,
-    .size = SPRITE_SIZE(64x64),
-    .tileNum = 0,
-    .priority = 0,
-    .paletteNum = 0,
-    .affineParam = 0,
-};
-
-static const union AnimCmd sPokemonLogoShineAnimSequence[] =
-{
-    ANIMCMD_FRAME(0, 4),
-    ANIMCMD_END,
-};
-
-static const union AnimCmd *const sPokemonLogoShineAnimTable[] =
-{
-    sPokemonLogoShineAnimSequence,
-};
-
-static const struct SpriteTemplate sPokemonLogoShineSpriteTemplate =
-{
-    .tileTag = 1002,
-    .paletteTag = 1001,
-    .oam = &sPokemonLogoShineOamData,
-    .anims = sPokemonLogoShineAnimTable,
-    .images = NULL,
-    .affineAnims = gDummySpriteAffineAnimTable,
-    .callback = SpriteCB_PokemonLogoShine,
-};
-
-static const struct CompressedSpriteSheet sPokemonLogoShineSpriteSheet[] =
-{
-    {
-        .data = sTitleScreenLogoShineGfx,
-        .size = 0x800,
-        .tag = 1002
-    },
-    {},
-};
-
 // code
 static void SpriteCB_VersionBannerLeft(struct Sprite *sprite)
 {
@@ -431,93 +416,13 @@ static void CreateCopyrightBanner(s16 x, s16 y)
     }
 }
 
-static void SpriteCB_PokemonLogoShine(struct Sprite *sprite)
-{
-    if (sprite->x < DISPLAY_WIDTH + 32)
-    {
-        if (sprite->data[0]) // Flash background
-        {
-            u16 backgroundColor;
-
-            if (sprite->x < DISPLAY_WIDTH / 2)
-            {
-                // Brighten background color
-                if (sprite->data[1] < 31)
-                    sprite->data[1]++;
-                if (sprite->data[1] < 31)
-                    sprite->data[1]++;
-            }
-            else
-            {
-                // Darken background color
-                if (sprite->data[1] != 0)
-                    sprite->data[1]--;
-                if (sprite->data[1] != 0)
-                    sprite->data[1]--;
-            }
-
-            backgroundColor = _RGB(sprite->data[1], sprite->data[1], sprite->data[1]);
-            if (sprite->x == DISPLAY_WIDTH / 2 + 12
-                || sprite->x == DISPLAY_WIDTH / 2 + 16
-                || sprite->x == DISPLAY_WIDTH / 2 + 20
-                || sprite->x == DISPLAY_WIDTH / 2 + 24)
-                gPlttBufferFaded[0] = RGB(24, 31, 12);
-            else
-                gPlttBufferFaded[0] = backgroundColor;
-        }
-        sprite->x += 4;
-    }
-    else
-    {
-        gPlttBufferFaded[0] = RGB_BLACK;
-        DestroySprite(sprite);
-    }
-}
-
-static void SpriteCB_PokemonLogoShine2(struct Sprite *sprite)
-{
-    if (sprite->x < DISPLAY_WIDTH + 32)
-        sprite->x += 8;
-    else
-        DestroySprite(sprite);
-}
-
-static void StartPokemonLogoShine(u8 flashBg)
-{
-    u8 spriteId;
-
-    switch (flashBg)
-    {
-    case 0:
-    case 2:
-        spriteId = CreateSprite(&sPokemonLogoShineSpriteTemplate, 0, 68, 0);
-        gSprites[spriteId].oam.objMode = ST_OAM_OBJ_WINDOW;
-        gSprites[spriteId].data[0] = flashBg;
-        break;
-    case 1:
-        spriteId = CreateSprite(&sPokemonLogoShineSpriteTemplate, 0, 68, 0);
-        gSprites[spriteId].oam.objMode = ST_OAM_OBJ_WINDOW;
-        gSprites[spriteId].data[0] = flashBg;
-        gSprites[spriteId].invisible = TRUE;
-
-        spriteId = CreateSprite(&sPokemonLogoShineSpriteTemplate, 0, 68, 0);
-        gSprites[spriteId].callback = SpriteCB_PokemonLogoShine2;
-        gSprites[spriteId].oam.objMode = ST_OAM_OBJ_WINDOW;
-
-        spriteId = CreateSprite(&sPokemonLogoShineSpriteTemplate, -80, 68, 0);
-        gSprites[spriteId].callback = SpriteCB_PokemonLogoShine2;
-        gSprites[spriteId].oam.objMode = ST_OAM_OBJ_WINDOW;
-        break;
-    }
-}
-
 static void VBlankCB(void)
 {
     ScanlineEffect_InitHBlankDmaTransfer();
     LoadOam();
     ProcessSpriteCopyRequests();
     TransferPlttBuffer();
-    SetGpuReg(REG_OFFSET_BG1VOFS, gBattle_BG1_Y);
+    SetGpuReg(REG_OFFSET_BG1VOFS, 32);
 }
 
 #define tCounter data[0]
@@ -566,7 +471,6 @@ void CB2_InitTitleScreen(void)
         gReservedSpritePaletteCount = 9;
         LoadCompressedSpriteSheet(&sSpriteSheet_EmeraldVersion[0]);
         LoadCompressedSpriteSheet(&sSpriteSheet_PressStart[0]);
-        LoadCompressedSpriteSheet(&sPokemonLogoShineSpriteSheet[0]);
         LoadPalette(gTitleScreenEmeraldVersionPal, 0x100, 0x20);
         LoadSpritePalette(&sSpritePalette_PressStart[0]);
         gMain.state = 2;
@@ -604,6 +508,26 @@ void CB2_InitTitleScreen(void)
         SetGpuReg(REG_OFFSET_BLDY, 12);
         SetGpuReg(REG_OFFSET_BG0CNT, BGCNT_PRIORITY(3) | BGCNT_CHARBASE(1) | BGCNT_SCREENBASE(26) | BGCNT_16COLOR | BGCNT_TXT512x256);
         SetGpuReg(REG_OFFSET_BG0VOFS, 32);
+        SetGpuReg(REG_OFFSET_BG1CNT, BGCNT_PRIORITY(2) | BGCNT_CHARBASE(3) | BGCNT_SCREENBASE(28) | BGCNT_16COLOR | BGCNT_TXT512x256);
+        SetGpuReg(REG_OFFSET_BG1VOFS, 32);
+        CpuFill32(0, (void *)BG_SCREEN_ADDR(28), BG_SCREEN_SIZE * 2);
+        {
+            u8 tile = 0;
+            u8 x, y;
+            for (y = 12; y < 26; y++)
+            {
+                for (x = 22; x < 38; x++)
+                {
+                    u8 screenBlock = 28 + (x / 32);
+                    u8 mapX = x % 32;
+                    u16 entry = tile | (15 << 12);
+                    *(u16 *)(BG_SCREEN_ADDR(screenBlock) + (y * 32 + mapX) * 2) = entry;
+                    tile++;
+                }
+            }
+        }
+        sCampfireFrame = 0;
+        LZ77UnCompVram(sCampfireFrames[sCampfireFrame], (void *)BG_CHAR_ADDR(3));
         SetGpuReg(REG_OFFSET_BG2CNT, BGCNT_PRIORITY(1) | BGCNT_CHARBASE(0) | BGCNT_SCREENBASE(9) | BGCNT_256COLOR | BGCNT_AFF256x256);
         EnableInterrupts(INTR_FLAG_VBLANK);
         SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_1
@@ -611,15 +535,13 @@ void CB2_InitTitleScreen(void)
                                     | DISPCNT_BG0_ON
                                     | DISPCNT_BG2_ON
                                     | DISPCNT_OBJ_ON
-                                    | DISPCNT_WIN0_ON
-                                    | DISPCNT_OBJWIN_ON);
+                                    | DISPCNT_WIN0_ON);
         m4aSongNumStart(MUS_TITLE);
         gMain.state = 5;
         break;
     case 5:
         if (!UpdatePaletteFade())
         {
-            StartPokemonLogoShine(0);
             SetMainCallback2(MainCB2);
         }
         break;
@@ -634,7 +556,7 @@ static void MainCB2(void)
     UpdatePaletteFade();
 }
 
-// Shine the Pokemon logo two more times, and fade in the version banner
+// Fade in the Emerald Souls version banner.
 static void Task_TitleScreenPhase1(u8 taskId)
 {
     // Skip to next phase when A, B, Start, or Select is pressed
@@ -646,12 +568,6 @@ static void Task_TitleScreenPhase1(u8 taskId)
 
     if (gTasks[taskId].tCounter != 0)
     {
-        u16 frameNum = gTasks[taskId].tCounter;
-        if (frameNum == 176)
-            StartPokemonLogoShine(1);
-        else if (frameNum == 64)
-            StartPokemonLogoShine(2);
-
         gTasks[taskId].tCounter--;
     }
     else
@@ -679,7 +595,7 @@ static void Task_TitleScreenPhase1(u8 taskId)
     }
 }
 
-// Create "Press Start" and copyright banners, and slide Pokemon logo up
+// Create the "Press Start" and copyright banners, and slide the Pokémon logo up.
 static void Task_TitleScreenPhase2(u8 taskId)
 {
     u32 yPos;
@@ -698,7 +614,7 @@ static void Task_TitleScreenPhase2(u8 taskId)
     else
     {
         gTasks[taskId].tSkipToNext = TRUE;
-        SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG0 | BLDCNT_TGT2_BD);
+        SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_BG1 | BLDCNT_TGT1_OBJ | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG0 | BLDCNT_TGT2_BD);
         SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(6, 15));
         SetGpuReg(REG_OFFSET_BLDY, 0);
         SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_1
@@ -709,7 +625,6 @@ static void Task_TitleScreenPhase2(u8 taskId)
                                     | DISPCNT_OBJ_ON);
         CreatePressStartBanner(START_BANNER_X, 108);
         CreateCopyrightBanner(START_BANNER_X, 148);
-        gTasks[taskId].data[4] = 0;
         gTasks[taskId].data[5] = 0; // Banner horizontal offset.
         gTasks[taskId].data[6] = 0; // Banner pan direction: 0 right, 1 left.
         gTasks[taskId].func = Task_TitleScreenPhase3;
@@ -729,7 +644,7 @@ static void Task_TitleScreenPhase2(u8 taskId)
     gTasks[taskId].data[6] = 6;
 }
 
-// Show Rayquaza silhouette and process main title screen input
+// Pan the background and process title screen input.
 static void Task_TitleScreenPhase3(u8 taskId)
 {
     if ((JOY_NEW(A_BUTTON)) || (JOY_NEW(START_BUTTON)))
@@ -768,12 +683,6 @@ static void Task_TitleScreenPhase3(u8 taskId)
         gTasks[taskId].tCounter++;
         // Advance the title background pan every six frames instead of every
         // other frame, making its side-to-side movement three times slower.
-        if (gTasks[taskId].tCounter & 1)
-        {
-            gTasks[taskId].data[4]++;
-            gBattle_BG1_Y = gTasks[taskId].data[4] / 2;
-            gBattle_BG1_X = 0;
-        }
         if (gTasks[taskId].tCounter % 6 == 0)
         {
             if (gTasks[taskId].data[5] >= 272)
@@ -782,6 +691,9 @@ static void Task_TitleScreenPhase3(u8 taskId)
                 gTasks[taskId].data[6] = 0;
             gTasks[taskId].data[5] += gTasks[taskId].data[6] ? -1 : 1;
             SetGpuReg(REG_OFFSET_BG0HOFS, gTasks[taskId].data[5]);
+            SetGpuReg(REG_OFFSET_BG1HOFS, gTasks[taskId].data[5]);
+            sCampfireFrame = (sCampfireFrame + 1) % ARRAY_COUNT(sCampfireFrames);
+            LZ77UnCompVram(sCampfireFrames[sCampfireFrame], (void *)BG_CHAR_ADDR(3));
         }
         UpdateLegendaryMarkingColor(gTasks[taskId].tCounter);
         if ((gMPlayInfo_BGM.status & 0xFFFF) == 0)

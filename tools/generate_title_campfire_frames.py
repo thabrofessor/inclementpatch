@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Convert the title-screen campfire GIF into transparent 4bpp frame PNGs."""
+
+import argparse
+import pathlib
+import struct
+import subprocess
+import zlib
+
+WIDTH, HEIGHT = 128, 112
+LEFT, TOP = 176, 96
+FULL_WIDTH, FULL_HEIGHT = 512, 256
+FRAME_COUNT = 24
+
+
+def ffmpeg_pixels(ffmpeg, source, filters, frame_count):
+    command = [ffmpeg, "-v", "error", "-i", str(source), "-vf", filters,
+               "-frames:v", str(frame_count), "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"]
+    data = subprocess.check_output(command)
+    frame_size = WIDTH * HEIGHT * 3
+    if len(data) != frame_size * frame_count:
+        raise RuntimeError(f"Expected {frame_size * frame_count} bytes, got {len(data)}")
+    return [data[i:i + frame_size] for i in range(0, len(data), frame_size)]
+
+
+def png_chunk(kind, data):
+    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff)
+
+
+def save_indexed_png(path, pixels, palette):
+    rows = bytearray()
+    for y in range(HEIGHT):
+        rows.append(0)  # PNG filter: none
+        row = pixels[y * WIDTH:(y + 1) * WIDTH]
+        for x in range(0, WIDTH, 2):
+            rows.append((row[x] << 4) | row[x + 1])
+    plte = bytearray()
+    for color in palette:
+        r, g, b = color
+        plte.extend((r, g, b))
+    png = bytearray(b"\x89PNG\r\n\x1a\n")
+    png += png_chunk(b"IHDR", struct.pack(">IIBBBBB", WIDTH, HEIGHT, 4, 3, 0, 0, 0))
+    png += png_chunk(b"PLTE", bytes(plte))
+    png += png_chunk(b"IDAT", zlib.compress(bytes(rows), 9))
+    png += png_chunk(b"IEND", b"")
+    path.write_bytes(png)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("gif", type=pathlib.Path)
+    parser.add_argument("background", type=pathlib.Path)
+    parser.add_argument("palette", type=pathlib.Path)
+    parser.add_argument("output", type=pathlib.Path)
+    parser.add_argument("--ffmpeg", default="ffmpeg")
+    args = parser.parse_args()
+
+    gif_filter = f"fps=10,scale={FULL_WIDTH}:192:flags=bicubic,pad={FULL_WIDTH}:{FULL_HEIGHT}:0:32:black,crop={WIDTH}:{HEIGHT}:{LEFT}:{TOP}"
+    base_filter = f"crop={WIDTH}:{HEIGHT}:{LEFT}:{TOP}"
+    frames = ffmpeg_pixels(args.ffmpeg, args.gif, gif_filter, FRAME_COUNT)
+    base = ffmpeg_pixels(args.ffmpeg, args.background, base_filter, 1)[0]
+
+    raw_palette = args.palette.read_bytes()
+    if len(raw_palette) < 32:
+        raise RuntimeError("The background palette must contain 16 RGB555 colors")
+    palette = []
+    for i in range(0, 32, 2):
+        value = raw_palette[i] | (raw_palette[i + 1] << 8)
+        palette.append(((value & 31) * 255 // 31,
+                        ((value >> 5) & 31) * 255 // 31,
+                        ((value >> 10) & 31) * 255 // 31))
+
+    args.output.mkdir(parents=True, exist_ok=True)
+    changing_total = 0
+    for frame_index, frame in enumerate(frames):
+        indices = bytearray(WIDTH * HEIGHT)
+        for p in range(WIDTH * HEIGHT):
+            offset = p * 3
+            if max(abs(frame[offset + c] - base[offset + c]) for c in range(3)) < 24:
+                continue
+            r, g, b = frame[offset:offset + 3]
+            best = min(range(1, 16), key=lambda i: (palette[i][0] - r) ** 2 + (palette[i][1] - g) ** 2 + (palette[i][2] - b) ** 2)
+            indices[p] = best
+            changing_total += 1
+        save_indexed_png(args.output / f"{frame_index:02d}.4bpp.png", indices, palette)
+    print(f"Wrote {FRAME_COUNT} frames; {changing_total // FRAME_COUNT} changed pixels per frame on average")
+
+
+if __name__ == "__main__":
+    main()
