@@ -93,7 +93,8 @@ static const u32 *const sCampfireFrames[] =
     sCampfireFrame16, sCampfireFrame17, sCampfireFrame18, sCampfireFrame19,
     sCampfireFrame20, sCampfireFrame21, sCampfireFrame22, sCampfireFrame23,
 };
-static u8 sCampfireFrame;
+// Keep this in initialized data; this project discards .bss sections at link time.
+static u8 sCampfireFrame = 1;
 
 
 
