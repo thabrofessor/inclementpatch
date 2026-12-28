@@ -60,10 +60,7 @@ static void SpriteCB_PokemonLogoShine(struct Sprite *sprite);
 // const rom data
 static const u16 sUnusedUnknownPal[] = INCBIN_U16("graphics/title_screen/unk_853EF78.gbapal");
 
-static const u32 sTitleScreenRayquazaGfx[] = INCBIN_U32("graphics/title_screen/rayquaza.4bpp.lz");
-static const u32 sTitleScreenRayquazaTilemap[] = INCBIN_U32("graphics/title_screen/rayquaza.bin.lz");
 static const u32 sTitleScreenLogoShineGfx[] = INCBIN_U32("graphics/title_screen/logo_shine.4bpp.lz");
-static const u32 sTitleScreenCloudsGfx[] = INCBIN_U32("graphics/title_screen/clouds.4bpp.lz");
 static const u32 sTitleScreenBannerGfx[] = INCBIN_U32("graphics/title_screen/emerald_souls_banner_tiles.bin");
 static const u16 sTitleScreenBannerTilemap[] = INCBIN_U16("graphics/title_screen/emerald_souls_banner.bin");
 static const u16 sTitleScreenBannerPal[] = INCBIN_U16("graphics/title_screen/emerald_souls_banner_palette.bin");
@@ -558,12 +555,6 @@ void CB2_InitTitleScreen(void)
         LZ77UnCompVram(gTitleScreenPokemonLogoGfx, (void *)(BG_CHAR_ADDR(0)));
         LZ77UnCompVram(gUnknown_08DE0644, (void *)(BG_SCREEN_ADDR(9)));
         LoadPalette(gTitleScreenBgPalettes, 0, 0x1E0);
-        // bg3
-        LZ77UnCompVram(sTitleScreenRayquazaGfx, (void *)(BG_CHAR_ADDR(2)));
-        LZ77UnCompVram(sTitleScreenRayquazaTilemap, (void *)(BG_SCREEN_ADDR(26)));
-        // bg1
-        LZ77UnCompVram(sTitleScreenCloudsGfx, (void *)(BG_CHAR_ADDR(3)));
-        LZ77UnCompVram(gUnknown_08DDE458, (void *)(BG_SCREEN_ADDR(27)));
         // The Emerald Souls banner occupies character blocks 1 and 2 and uses screen block 26.
         CpuCopy16(sTitleScreenBannerGfx, (void *)(BG_CHAR_ADDR(1)), sizeof(sTitleScreenBannerGfx));
         CpuCopy16(sTitleScreenBannerTilemap, (void *)(BG_SCREEN_ADDR(26)), sizeof(sTitleScreenBannerTilemap));
@@ -629,7 +620,6 @@ void CB2_InitTitleScreen(void)
         if (!UpdatePaletteFade())
         {
             StartPokemonLogoShine(0);
-            ScanlineEffect_InitWave(0, DISPLAY_HEIGHT, 4, 4, 0, SCANLINE_EFFECT_REG_BG1HOFS, TRUE);
             SetMainCallback2(MainCB2);
         }
         break;
@@ -778,6 +768,12 @@ static void Task_TitleScreenPhase3(u8 taskId)
         gTasks[taskId].tCounter++;
         // Advance the title background pan every six frames instead of every
         // other frame, making its side-to-side movement three times slower.
+        if (gTasks[taskId].tCounter & 1)
+        {
+            gTasks[taskId].data[4]++;
+            gBattle_BG1_Y = gTasks[taskId].data[4] / 2;
+            gBattle_BG1_X = 0;
+        }
         if (gTasks[taskId].tCounter % 6 == 0)
         {
             if (gTasks[taskId].data[5] >= 272)
@@ -786,9 +782,6 @@ static void Task_TitleScreenPhase3(u8 taskId)
                 gTasks[taskId].data[6] = 0;
             gTasks[taskId].data[5] += gTasks[taskId].data[6] ? -1 : 1;
             SetGpuReg(REG_OFFSET_BG0HOFS, gTasks[taskId].data[5]);
-            gTasks[taskId].data[4]++;
-            gBattle_BG1_Y = gTasks[taskId].data[4] / 2;
-            gBattle_BG1_X = 0;
         }
         UpdateLegendaryMarkingColor(gTasks[taskId].tCounter);
         if ((gMPlayInfo_BGM.status & 0xFFFF) == 0)
