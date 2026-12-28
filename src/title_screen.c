@@ -60,32 +60,30 @@ static void SpriteCB_PressStartCopyrightBanner(struct Sprite *sprite);
 static const u32 sTitleScreenBannerGfx[] = INCBIN_U32("graphics/title_screen/emerald_souls_banner_tiles.bin");
 static const u16 sTitleScreenBannerTilemap[] = INCBIN_U16("graphics/title_screen/emerald_souls_banner.bin");
 static const u16 sTitleScreenBannerPal[] = INCBIN_U16("graphics/title_screen/emerald_souls_banner_palette.bin");
-#define TITLE_CAMPFIRE_FRAME(n) static const u32 sCampfireFrame##n[] = INCBIN_U32("graphics/title_screen/campfire/" #n ".4bpp.lz")
-TITLE_CAMPFIRE_FRAME(00);
-TITLE_CAMPFIRE_FRAME(01);
-TITLE_CAMPFIRE_FRAME(02);
-TITLE_CAMPFIRE_FRAME(03);
-TITLE_CAMPFIRE_FRAME(04);
-TITLE_CAMPFIRE_FRAME(05);
-TITLE_CAMPFIRE_FRAME(06);
-TITLE_CAMPFIRE_FRAME(07);
-TITLE_CAMPFIRE_FRAME(08);
-TITLE_CAMPFIRE_FRAME(09);
-TITLE_CAMPFIRE_FRAME(10);
-TITLE_CAMPFIRE_FRAME(11);
-TITLE_CAMPFIRE_FRAME(12);
-TITLE_CAMPFIRE_FRAME(13);
-TITLE_CAMPFIRE_FRAME(14);
-TITLE_CAMPFIRE_FRAME(15);
-TITLE_CAMPFIRE_FRAME(16);
-TITLE_CAMPFIRE_FRAME(17);
-TITLE_CAMPFIRE_FRAME(18);
-TITLE_CAMPFIRE_FRAME(19);
-TITLE_CAMPFIRE_FRAME(20);
-TITLE_CAMPFIRE_FRAME(21);
-TITLE_CAMPFIRE_FRAME(22);
-TITLE_CAMPFIRE_FRAME(23);
-#undef TITLE_CAMPFIRE_FRAME
+static const u32 sCampfireFrame00[] = INCBIN_U32("graphics/title_screen/campfire/00.4bpp.lz");
+static const u32 sCampfireFrame01[] = INCBIN_U32("graphics/title_screen/campfire/01.4bpp.lz");
+static const u32 sCampfireFrame02[] = INCBIN_U32("graphics/title_screen/campfire/02.4bpp.lz");
+static const u32 sCampfireFrame03[] = INCBIN_U32("graphics/title_screen/campfire/03.4bpp.lz");
+static const u32 sCampfireFrame04[] = INCBIN_U32("graphics/title_screen/campfire/04.4bpp.lz");
+static const u32 sCampfireFrame05[] = INCBIN_U32("graphics/title_screen/campfire/05.4bpp.lz");
+static const u32 sCampfireFrame06[] = INCBIN_U32("graphics/title_screen/campfire/06.4bpp.lz");
+static const u32 sCampfireFrame07[] = INCBIN_U32("graphics/title_screen/campfire/07.4bpp.lz");
+static const u32 sCampfireFrame08[] = INCBIN_U32("graphics/title_screen/campfire/08.4bpp.lz");
+static const u32 sCampfireFrame09[] = INCBIN_U32("graphics/title_screen/campfire/09.4bpp.lz");
+static const u32 sCampfireFrame10[] = INCBIN_U32("graphics/title_screen/campfire/10.4bpp.lz");
+static const u32 sCampfireFrame11[] = INCBIN_U32("graphics/title_screen/campfire/11.4bpp.lz");
+static const u32 sCampfireFrame12[] = INCBIN_U32("graphics/title_screen/campfire/12.4bpp.lz");
+static const u32 sCampfireFrame13[] = INCBIN_U32("graphics/title_screen/campfire/13.4bpp.lz");
+static const u32 sCampfireFrame14[] = INCBIN_U32("graphics/title_screen/campfire/14.4bpp.lz");
+static const u32 sCampfireFrame15[] = INCBIN_U32("graphics/title_screen/campfire/15.4bpp.lz");
+static const u32 sCampfireFrame16[] = INCBIN_U32("graphics/title_screen/campfire/16.4bpp.lz");
+static const u32 sCampfireFrame17[] = INCBIN_U32("graphics/title_screen/campfire/17.4bpp.lz");
+static const u32 sCampfireFrame18[] = INCBIN_U32("graphics/title_screen/campfire/18.4bpp.lz");
+static const u32 sCampfireFrame19[] = INCBIN_U32("graphics/title_screen/campfire/19.4bpp.lz");
+static const u32 sCampfireFrame20[] = INCBIN_U32("graphics/title_screen/campfire/20.4bpp.lz");
+static const u32 sCampfireFrame21[] = INCBIN_U32("graphics/title_screen/campfire/21.4bpp.lz");
+static const u32 sCampfireFrame22[] = INCBIN_U32("graphics/title_screen/campfire/22.4bpp.lz");
+static const u32 sCampfireFrame23[] = INCBIN_U32("graphics/title_screen/campfire/23.4bpp.lz");
 static const u32 *const sCampfireFrames[] =
 {
     sCampfireFrame00, sCampfireFrame01, sCampfireFrame02, sCampfireFrame03,
