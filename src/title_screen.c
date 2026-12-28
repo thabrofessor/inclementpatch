@@ -94,7 +94,6 @@ static const u32 *const sCampfireFrames[] =
     sCampfireFrame20, sCampfireFrame21, sCampfireFrame22, sCampfireFrame23,
 };
 // Keep this in initialized data; this project discards .bss sections at link time.
-static u8 sCampfireFrame = 1;
 
 
 
@@ -523,8 +522,7 @@ void CB2_InitTitleScreen(void)
                 }
             }
         }
-        sCampfireFrame = 0;
-        LZ77UnCompVram(sCampfireFrames[sCampfireFrame], (void *)BG_CHAR_ADDR(3));
+        LZ77UnCompVram(sCampfireFrames[0], (void *)BG_CHAR_ADDR(3));
         SetGpuReg(REG_OFFSET_BG2CNT, BGCNT_PRIORITY(1) | BGCNT_CHARBASE(0) | BGCNT_SCREENBASE(9) | BGCNT_256COLOR | BGCNT_AFF256x256);
         EnableInterrupts(INTR_FLAG_VBLANK);
         SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_1
@@ -624,6 +622,7 @@ static void Task_TitleScreenPhase2(u8 taskId)
         CreateCopyrightBanner(START_BANNER_X, 148);
         gTasks[taskId].data[5] = 0; // Banner horizontal offset.
         gTasks[taskId].data[6] = 0; // Banner pan direction: 0 right, 1 left.
+        gTasks[taskId].data[7] = 0; // Campfire animation frame.
         gTasks[taskId].func = Task_TitleScreenPhase3;
     }
 
@@ -689,8 +688,9 @@ static void Task_TitleScreenPhase3(u8 taskId)
             gTasks[taskId].data[5] += gTasks[taskId].data[6] ? -1 : 1;
             SetGpuReg(REG_OFFSET_BG0HOFS, gTasks[taskId].data[5]);
             SetGpuReg(REG_OFFSET_BG1HOFS, gTasks[taskId].data[5]);
-            sCampfireFrame = (sCampfireFrame + 1) % ARRAY_COUNT(sCampfireFrames);
-            LZ77UnCompVram(sCampfireFrames[sCampfireFrame], (void *)BG_CHAR_ADDR(3));
+            if (++gTasks[taskId].data[7] >= ARRAY_COUNT(sCampfireFrames))
+                gTasks[taskId].data[7] = 0;
+            LZ77UnCompVram(sCampfireFrames[gTasks[taskId].data[7]], (void *)BG_CHAR_ADDR(3));
         }
         UpdateLegendaryMarkingColor(gTasks[taskId].tCounter);
         if ((gMPlayInfo_BGM.status & 0xFFFF) == 0)
