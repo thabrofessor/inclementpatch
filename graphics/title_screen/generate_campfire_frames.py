@@ -82,7 +82,7 @@ def main():
             best = min(range(1, 16), key=lambda i: (palette[i][0] - r) ** 2 + (palette[i][1] - g) ** 2 + (palette[i][2] - b) ** 2)
             indices[p] = best
             changing_total += 1
-        save_indexed_png(args.output / f"{frame_index:02d}.4bpp.png", indices, palette)
+        save_indexed_png(args.output / f"{frame_index:02d}.png", indices, palette)
     print(f"Wrote {FRAME_COUNT} frames; {changing_total // FRAME_COUNT} changed pixels per frame on average")
 
 
