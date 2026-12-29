@@ -131,7 +131,7 @@ LittlerootTown_EventScript_StepOffTruckMale:: @ 81E7EDB
 	setvar VAR_0x8004, 5
 	setvar VAR_0x8005, 8
 	call LittlerootTown_EventScript_GoInsideWithMom
-	msgbox LittlerootTown_Text_DiagE_TownScriptReturning, MSGBOX_DEFAULT
+	msgbox LittlerootTown_Text_DiagG_TownScriptReturning, MSGBOX_DEFAULT
 	closemessage
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_TRUCK
 	warpsilent MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F, 255, 8, 8
@@ -146,7 +146,7 @@ LittlerootTown_EventScript_StepOffTruckFemale:: @ 81E7EF9
 	setvar VAR_0x8004, 14
 	setvar VAR_0x8005, 8
 	call LittlerootTown_EventScript_GoInsideWithMom
-	msgbox LittlerootTown_Text_DiagE_TownScriptReturning, MSGBOX_DEFAULT
+	msgbox LittlerootTown_Text_DiagG_TownScriptReturning, MSGBOX_DEFAULT
 	closemessage
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_TRUCK
 	warpsilent MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F, 255, 2, 8
@@ -158,10 +158,14 @@ LittlerootTown_EventScript_GoInsideWithMom:: @ 81E7F17
 	msgbox LittlerootTown_Text_DiagB_IntroSequenceStarted, MSGBOX_DEFAULT
 	closemessage
 	delay 15
+	msgbox LittlerootTown_Text_DiagC_DelayComplete, MSGBOX_DEFAULT
+	closemessage
 	playse SE_LEDGE
+	msgbox LittlerootTown_Text_DiagD_SoundPlayed, MSGBOX_DEFAULT
+	closemessage
 	applymovement OBJ_EVENT_ID_PLAYER, LittlerootTown_Movement_PlayerStepOffTruck
 	waitmovement 0
-	msgbox LittlerootTown_Text_DiagC_FirstMovementComplete, MSGBOX_DEFAULT
+	msgbox LittlerootTown_Text_DiagE_MovementComplete, MSGBOX_DEFAULT
 	closemessage
 	opendoor VAR_0x8004, VAR_0x8005
 	waitdooranim
@@ -174,7 +178,7 @@ LittlerootTown_EventScript_GoInsideWithMom:: @ 81E7F17
 	applymovement LOCALID_MOM, LittlerootTown_Movement_MomApproachPlayerAtTruck
 	waitmovement 0
 	givemon SPECIES_RATTATA, 0, ITEM_NONE
-	msgbox LittlerootTown_Text_DiagD_GiveMonComplete, MSGBOX_DEFAULT
+	msgbox LittlerootTown_Text_DiagF_GiveMonComplete, MSGBOX_DEFAULT
 	closemessage
 	msgbox LittlerootTown_Text_OurNewHomeLetsGoInside, MSGBOX_DEFAULT
 	closemessage
@@ -1134,14 +1138,20 @@ LittlerootTown_Text_DiagA_OnFrameReached:
 LittlerootTown_Text_DiagB_IntroSequenceStarted:
 	.string "DIAG B: Intro sequence started.$"
 
-LittlerootTown_Text_DiagC_FirstMovementComplete:
-	.string "DIAG C: First movement complete.$"
+LittlerootTown_Text_DiagC_DelayComplete:
+	.string "DIAG C: Intro delay completed.$"
 
-LittlerootTown_Text_DiagD_GiveMonComplete:
-	.string "DIAG D: GiveMon completed.$"
+LittlerootTown_Text_DiagD_SoundPlayed:
+	.string "DIAG D: Exit sound played.$"
 
-LittlerootTown_Text_DiagE_TownScriptReturning:
-	.string "DIAG E: Town script returning.$"
+LittlerootTown_Text_DiagE_MovementComplete:
+	.string "DIAG E: Player movement completed.$"
+
+LittlerootTown_Text_DiagF_GiveMonComplete:
+	.string "DIAG F: GiveMon completed.$"
+
+LittlerootTown_Text_DiagG_TownScriptReturning:
+	.string "DIAG G: Town script returning.$"
 
 LittlerootTown_Text_WaitPlayer: @ 81E87E1
 	.string "Mom: Wait, {PLAYER}!$"
