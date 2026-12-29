@@ -11,6 +11,8 @@ CROP_WIDTH, CROP_HEIGHT = 128, 112
 SPRITE_WIDTH, SPRITE_HEIGHT = 64, 256
 LEFT, TOP = 176, 96
 FULL_WIDTH, FULL_HEIGHT = 512, 256
+ART_WIDTH, ART_HEIGHT = 416, 156
+ART_LEFT, ART_TOP = 48, 50
 FRAME_COUNT = 24
 
 
@@ -56,7 +58,7 @@ def main():
     parser.add_argument("--ffmpeg", default="ffmpeg")
     args = parser.parse_args()
 
-    gif_filter = f"fps=10,scale={FULL_WIDTH}:192:flags=bicubic,pad={FULL_WIDTH}:{FULL_HEIGHT}:0:32:black,crop={CROP_WIDTH}:{CROP_HEIGHT}:{LEFT}:{TOP}"
+    gif_filter = f"fps=10,scale={ART_WIDTH}:{ART_HEIGHT}:flags=bicubic,pad={FULL_WIDTH}:{FULL_HEIGHT}:{ART_LEFT}:{ART_TOP}:black,crop={CROP_WIDTH}:{CROP_HEIGHT}:{LEFT}:{TOP}"
     base_filter = f"crop={CROP_WIDTH}:{CROP_HEIGHT}:{LEFT}:{TOP}"
     frames = ffmpeg_pixels(args.ffmpeg, args.gif, gif_filter, FRAME_COUNT)
     base = ffmpeg_pixels(args.ffmpeg, args.background, base_filter, 1)[0]
