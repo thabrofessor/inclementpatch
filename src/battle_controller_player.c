@@ -1717,7 +1717,7 @@ static void MoveSelectionDisplayMoveType(void)
 
     if (move == MOVE_NONE || IS_MOVE_STATUS(move))
     {
-        StringCopy(txtPtr, _(""));
+        *txtPtr = EOS;
     }
     else if (gBattleMoves[move].target & (MOVE_TARGET_USER | MOVE_TARGET_ALLY | MOVE_TARGET_OPPONENTS_FIELD
                                        | MOVE_TARGET_BOTH | MOVE_TARGET_FOES_AND_ALLY | MOVE_TARGET_ALL_BATTLERS
