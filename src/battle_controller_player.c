@@ -46,6 +46,14 @@
 
 extern struct MusicPlayerInfo gMPlayInfo_BGM;
 
+static const u8 sMoveEffectivenessTextNotApplicable[] = _("N/A");
+static const u8 sMoveEffectivenessTextVaries[] = _("Varies");
+static const u8 sMoveEffectivenessTextImmune[] = _("Immune");
+static const u8 sMoveEffectivenessTextSuperResisted[] = _("Super res.");
+static const u8 sMoveEffectivenessTextResisted[] = _("Resisted");
+static const u8 sMoveEffectivenessTextEffective[] = _("Effective");
+static const u8 sMoveEffectivenessTextSuperEffective[] = _("Super eff.");
+
 // this file's functions
 static void PlayerHandleGetMonData(void);
 static void PlayerHandleSetMonData(void);
@@ -1723,7 +1731,7 @@ static void MoveSelectionDisplayMoveType(void)
                                        | MOVE_TARGET_BOTH | MOVE_TARGET_FOES_AND_ALLY | MOVE_TARGET_ALL_BATTLERS
                                        | MOVE_TARGET_RANDOM))
     {
-        StringCopy(txtPtr, _("N/A"));
+        StringCopy(txtPtr, sMoveEffectivenessTextNotApplicable);
     }
     else
     {
@@ -1735,7 +1743,7 @@ static void MoveSelectionDisplayMoveType(void)
 
         if (gAbsentBattlerFlags & gBitTable[target])
         {
-            StringCopy(txtPtr, _("N/A"));
+            StringCopy(txtPtr, sMoveEffectivenessTextNotApplicable);
         }
         else if (gBattleMoves[move].effect == EFFECT_WEATHER_BALL
               || gBattleMoves[move].effect == EFFECT_HIDDEN_POWER
@@ -1749,7 +1757,7 @@ static void MoveSelectionDisplayMoveType(void)
         {
             // These moves can change type at runtime; don't show a misleading
             // preview until their complete type-resolution rules are modeled.
-            StringCopy(txtPtr, _("Varies"));
+            StringCopy(txtPtr, sMoveEffectivenessTextVaries);
         }
         else if ((gBattleMons[gActiveBattler].ability == ABILITY_PIXILATE
                || gBattleMons[gActiveBattler].ability == ABILITY_REFRIGERATE
@@ -1757,39 +1765,39 @@ static void MoveSelectionDisplayMoveType(void)
                || gBattleMons[gActiveBattler].ability == ABILITY_GALVANIZE)
               && gBattleMoves[move].type == TYPE_NORMAL)
         {
-            StringCopy(txtPtr, _("Varies"));
+            StringCopy(txtPtr, sMoveEffectivenessTextVaries);
         }
         else if (gBattleMons[gActiveBattler].ability == ABILITY_NORMALIZE
               && gBattleMoves[move].type != TYPE_NORMAL)
         {
-            StringCopy(txtPtr, _("Varies"));
+            StringCopy(txtPtr, sMoveEffectivenessTextVaries);
         }
         else if ((gBattleMons[gActiveBattler].ability == ABILITY_LIQUID_VOICE
                || gBattleMons[gActiveBattler].ability == ABILITY_SAND_SONG)
               && (gBattleMoves[move].flags & FLAG_SOUND))
         {
-            StringCopy(txtPtr, _("Varies"));
+            StringCopy(txtPtr, sMoveEffectivenessTextVaries);
         }
         else if ((gFieldStatuses & STATUS_FIELD_ION_DELUGE
                || gStatuses4[gActiveBattler] & (STATUS4_ELECTRIFIED | STATUS4_PLASMA_FISTS))
               && gBattleMoves[move].type == TYPE_NORMAL)
         {
-            StringCopy(txtPtr, _("Varies"));
+            StringCopy(txtPtr, sMoveEffectivenessTextVaries);
         }
         else
         {
             moveType = gBattleMoves[move].type;
             effectiveness = CalcTypeEffectivenessMultiplier(move, moveType, gActiveBattler, target, FALSE);
             if (effectiveness == UQ_4_12(0.0))
-                StringCopy(txtPtr, _("Immune"));
+                StringCopy(txtPtr, sMoveEffectivenessTextImmune);
             else if (effectiveness <= UQ_4_12(0.25))
-                StringCopy(txtPtr, _("Super res."));
+                StringCopy(txtPtr, sMoveEffectivenessTextSuperResisted);
             else if (effectiveness < UQ_4_12(1.0))
-                StringCopy(txtPtr, _("Resisted"));
+                StringCopy(txtPtr, sMoveEffectivenessTextResisted);
             else if (effectiveness == UQ_4_12(1.0))
-                StringCopy(txtPtr, _("Effective"));
+                StringCopy(txtPtr, sMoveEffectivenessTextEffective);
             else
-                StringCopy(txtPtr, _("Super eff."));
+                StringCopy(txtPtr, sMoveEffectivenessTextSuperEffective);
         }
     }
 
