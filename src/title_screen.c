@@ -30,6 +30,7 @@
 #define VERSION_BANNER_Y 2
 #define VERSION_BANNER_Y_GOAL 66
 #define START_BANNER_X 128
+#define TITLE_SCREEN_LOGO_MAP_SCREENBLOCK 30 // Screen block 9 overlaps the custom banner character data.
 
 #define CLEAR_SAVE_BUTTON_COMBO (B_BUTTON | SELECT_BUTTON | DPAD_UP)
 #define RESET_RTC_BUTTON_COMBO (B_BUTTON | SELECT_BUTTON | DPAD_LEFT)
@@ -55,6 +56,9 @@ static void UpdateLegendaryMarkingColor(u8);
 static void SpriteCB_VersionBannerLeft(struct Sprite *sprite);
 static void SpriteCB_VersionBannerRight(struct Sprite *sprite);
 static void SpriteCB_PressStartCopyrightBanner(struct Sprite *sprite);
+static void SpriteCB_Campfire(struct Sprite *sprite);
+static void CreateCampfireSprites(u8 taskId);
+static void SetCampfireFrame(u8 frame);
 
 // const rom data
 static const u32 sTitleScreenBannerGfx[] = INCBIN_U32("graphics/title_screen/emerald_souls_banner_tiles.bin");
@@ -336,6 +340,53 @@ static const struct SpritePalette sSpritePalette_PressStart[] =
     {},
 };
 
+static const struct OamData sCampfireOamData =
+{
+    .y = DISPLAY_HEIGHT,
+    .affineMode = ST_OAM_AFFINE_OFF,
+    .objMode = ST_OAM_OBJ_BLEND,
+    .mosaic = 0,
+    .bpp = ST_OAM_4BPP,
+    .shape = SPRITE_SHAPE(64x32),
+    .x = 0,
+    .matrixNum = 0,
+    .size = SPRITE_SIZE(64x32),
+    .tileNum = 0,
+    .priority = 2,
+    .paletteNum = 0,
+    .affineParam = 0,
+};
+
+static const struct SpriteTemplate sCampfireSpriteTemplate =
+{
+    .tileTag = 1002,
+    .paletteTag = 1002,
+    .oam = &sCampfireOamData,
+    .anims = gDummySpriteAnimTable,
+    .images = NULL,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_Campfire,
+};
+
+static const struct CompressedSpriteSheet sSpriteSheet_Campfire[] =
+{
+    {
+        .data = sCampfireFrame00,
+        .size = 0x2000, // Eight contiguous 64x32 OBJ chunks.
+        .tag = 1002,
+    },
+    {},
+};
+
+static const struct SpritePalette sSpritePalette_Campfire[] =
+{
+    {
+        .data = sTitleScreenBannerPal,
+        .tag = 1002,
+    },
+    {},
+};
+
 // code
 static void SpriteCB_VersionBannerLeft(struct Sprite *sprite)
 {
@@ -385,6 +436,35 @@ static void SpriteCB_PressStartCopyrightBanner(struct Sprite *sprite)
     }
 }
 
+static void SpriteCB_Campfire(struct Sprite *sprite)
+{
+    sprite->x = sprite->data[0] - gTasks[sprite->data[1]].data[5];
+}
+
+static void CreateCampfireSprites(u8 taskId)
+{
+    u8 chunk;
+
+    for (chunk = 0; chunk < 8; chunk++)
+    {
+        s16 x = 176 + (chunk % 2) * 64;
+        s16 y = 64 + (chunk / 2) * 32; // Background map is vertically scrolled by 32 pixels.
+        u8 spriteId = CreateSprite(&sCampfireSpriteTemplate, x, y, 0);
+
+        gSprites[spriteId].oam.tileNum += chunk * 32;
+        gSprites[spriteId].data[0] = x;
+        gSprites[spriteId].data[1] = taskId;
+    }
+}
+
+static void SetCampfireFrame(u8 frame)
+{
+    u16 tileStart = GetSpriteTileStartByTag(1002);
+
+    if (tileStart != 0xFFFF)
+        LZ77UnCompVram(sCampfireFrames[frame], (void *)(OBJ_VRAM0 + tileStart * TILE_SIZE_4BPP));
+}
+
 static void CreatePressStartBanner(s16 x, s16 y)
 {
     u8 i;
@@ -418,7 +498,6 @@ static void VBlankCB(void)
     LoadOam();
     ProcessSpriteCopyRequests();
     TransferPlttBuffer();
-    SetGpuReg(REG_OFFSET_BG1VOFS, 32);
 }
 
 #define tCounter data[0]
@@ -454,7 +533,7 @@ void CB2_InitTitleScreen(void)
     case 1:
         // bg2
         LZ77UnCompVram(gTitleScreenPokemonLogoGfx, (void *)(BG_CHAR_ADDR(0)));
-        LZ77UnCompVram(gUnknown_08DE0644, (void *)(BG_SCREEN_ADDR(9)));
+        LZ77UnCompVram(gUnknown_08DE0644, (void *)(BG_SCREEN_ADDR(TITLE_SCREEN_LOGO_MAP_SCREENBLOCK)));
         LoadPalette(gTitleScreenBgPalettes, 0, 0x1E0);
         // The Emerald Souls banner occupies character blocks 1 and 2 and uses screen block 26.
         CpuCopy16(sTitleScreenBannerGfx, (void *)(BG_CHAR_ADDR(1)), sizeof(sTitleScreenBannerGfx));
@@ -467,8 +546,10 @@ void CB2_InitTitleScreen(void)
         gReservedSpritePaletteCount = 9;
         LoadCompressedSpriteSheet(&sSpriteSheet_EmeraldVersion[0]);
         LoadCompressedSpriteSheet(&sSpriteSheet_PressStart[0]);
+        LoadCompressedSpriteSheet(&sSpriteSheet_Campfire[0]);
         LoadPalette(gTitleScreenEmeraldVersionPal, 0x100, 0x20);
         LoadSpritePalette(&sSpritePalette_PressStart[0]);
+        LoadSpritePalette(&sSpritePalette_Campfire[0]);
         gMain.state = 2;
         break;
     case 2:
@@ -504,26 +585,7 @@ void CB2_InitTitleScreen(void)
         SetGpuReg(REG_OFFSET_BLDY, 12);
         SetGpuReg(REG_OFFSET_BG0CNT, BGCNT_PRIORITY(3) | BGCNT_CHARBASE(1) | BGCNT_SCREENBASE(26) | BGCNT_16COLOR | BGCNT_TXT512x256);
         SetGpuReg(REG_OFFSET_BG0VOFS, 32);
-        SetGpuReg(REG_OFFSET_BG1CNT, BGCNT_PRIORITY(2) | BGCNT_CHARBASE(3) | BGCNT_SCREENBASE(28) | BGCNT_16COLOR | BGCNT_TXT512x256);
-        SetGpuReg(REG_OFFSET_BG1VOFS, 32);
-        CpuFill32(0, (void *)BG_SCREEN_ADDR(28), BG_SCREEN_SIZE * 2);
-        {
-            u8 tile = 0;
-            u8 x, y;
-            for (y = 12; y < 26; y++)
-            {
-                for (x = 22; x < 38; x++)
-                {
-                    u8 screenBlock = 28 + (x / 32);
-                    u8 mapX = x % 32;
-                    u16 entry = tile | (15 << 12);
-                    *(u16 *)(BG_SCREEN_ADDR(screenBlock) + (y * 32 + mapX) * 2) = entry;
-                    tile++;
-                }
-            }
-        }
-        LZ77UnCompVram(sCampfireFrames[0], (void *)BG_CHAR_ADDR(3));
-        SetGpuReg(REG_OFFSET_BG2CNT, BGCNT_PRIORITY(1) | BGCNT_CHARBASE(0) | BGCNT_SCREENBASE(9) | BGCNT_256COLOR | BGCNT_AFF256x256);
+        SetGpuReg(REG_OFFSET_BG2CNT, BGCNT_PRIORITY(1) | BGCNT_CHARBASE(0) | BGCNT_SCREENBASE(TITLE_SCREEN_LOGO_MAP_SCREENBLOCK) | BGCNT_256COLOR | BGCNT_AFF256x256);
         EnableInterrupts(INTR_FLAG_VBLANK);
         SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_1
                                     | DISPCNT_OBJ_1D_MAP
@@ -609,20 +671,21 @@ static void Task_TitleScreenPhase2(u8 taskId)
     else
     {
         gTasks[taskId].tSkipToNext = TRUE;
-        SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_BG1 | BLDCNT_TGT1_OBJ | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG0 | BLDCNT_TGT2_BD);
+        SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_OBJ | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG0 | BLDCNT_TGT2_BD);
         SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(6, 15));
         SetGpuReg(REG_OFFSET_BLDY, 0);
         SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_1
                                     | DISPCNT_OBJ_1D_MAP
                                     | DISPCNT_BG0_ON
-                                    | DISPCNT_BG1_ON
                                     | DISPCNT_BG2_ON
                                     | DISPCNT_OBJ_ON);
         CreatePressStartBanner(START_BANNER_X, 108);
         CreateCopyrightBanner(START_BANNER_X, 148);
-        gTasks[taskId].data[5] = 0; // Banner horizontal offset.
+        gTasks[taskId].data[5] = 0; // Background horizontal offset.
         gTasks[taskId].data[6] = 0; // Banner pan direction: 0 right, 1 left.
         gTasks[taskId].data[7] = 0; // Campfire animation frame.
+        SetGpuReg(REG_OFFSET_BG0HOFS, 0);
+        CreateCampfireSprites(taskId);
         gTasks[taskId].func = Task_TitleScreenPhase3;
     }
 
@@ -636,8 +699,6 @@ static void Task_TitleScreenPhase2(u8 taskId)
     SetGpuReg(REG_OFFSET_BG2Y_L, yPos);
     SetGpuReg(REG_OFFSET_BG2Y_H, yPos / 0x10000);
 
-    gTasks[taskId].data[5] = 15;
-    gTasks[taskId].data[6] = 6;
 }
 
 // Pan the background and process title screen input.
@@ -687,10 +748,9 @@ static void Task_TitleScreenPhase3(u8 taskId)
                 gTasks[taskId].data[6] = 0;
             gTasks[taskId].data[5] += gTasks[taskId].data[6] ? -1 : 1;
             SetGpuReg(REG_OFFSET_BG0HOFS, gTasks[taskId].data[5]);
-            SetGpuReg(REG_OFFSET_BG1HOFS, gTasks[taskId].data[5]);
             if (++gTasks[taskId].data[7] >= ARRAY_COUNT(sCampfireFrames))
                 gTasks[taskId].data[7] = 0;
-            LZ77UnCompVram(sCampfireFrames[gTasks[taskId].data[7]], (void *)BG_CHAR_ADDR(3));
+            SetCampfireFrame(gTasks[taskId].data[7]);
         }
         UpdateLegendaryMarkingColor(gTasks[taskId].tCounter);
         if ((gMPlayInfo_BGM.status & 0xFFFF) == 0)
