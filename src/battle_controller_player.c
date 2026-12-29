@@ -6,6 +6,7 @@
 #include "battle_dome.h"
 #include "battle_interface.h"
 #include "battle_message.h"
+#include "battle_util.h"
 #include "battle_setup.h"
 #include "battle_tv.h"
 #include "battle_main.h"
@@ -35,6 +36,7 @@
 #include "window.h"
 #include "constants/battle_anim.h"
 #include "constants/battle_config.h"
+#include "constants/battle_move_effects.h"
 #include "constants/items.h"
 #include "constants/moves.h"
 #include "constants/party_menu.h"
@@ -1698,14 +1700,99 @@ static void MoveSelectionDisplayPpNumber(void)
 static void MoveSelectionDisplayMoveType(void)
 {
     u8 *txtPtr;
+    u8 target;
+    u8 moveType;
+    u16 move;
+    u16 effectiveness;
     struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct*)(&gBattleResources->bufferA[gActiveBattler][4]);
 
+    move = moveInfo->moves[gMoveSelectionCursor[gActiveBattler]];
     txtPtr = StringCopy(gDisplayedStringBattle, gText_MoveInterfaceType);
     *(txtPtr)++ = EXT_CTRL_CODE_BEGIN;
     *(txtPtr)++ = EXT_CTRL_CODE_SIZE;
     *(txtPtr)++ = 1;
 
-    StringCopy(txtPtr, gTypeNames[gBattleMoves[moveInfo->moves[gMoveSelectionCursor[gActiveBattler]]].type]);
+    txtPtr = StringCopy(txtPtr, gTypeNames[gBattleMoves[move].type]);
+    *(txtPtr)++ = CHAR_NEWLINE;
+
+    if (move == MOVE_NONE || IS_MOVE_STATUS(move))
+    {
+        StringCopy(txtPtr, _(""));
+    }
+    else if (gBattleMoves[move].target & (MOVE_TARGET_USER | MOVE_TARGET_ALLY | MOVE_TARGET_OPPONENTS_FIELD
+                                       | MOVE_TARGET_BOTH | MOVE_TARGET_FOES_AND_ALLY | MOVE_TARGET_ALL_BATTLERS
+                                       | MOVE_TARGET_RANDOM))
+    {
+        StringCopy(txtPtr, _("N/A"));
+    }
+    else
+    {
+        // The move menu has no target cursor yet. Preview against the first
+        // living opposing battler without consuming RNG or changing battle state.
+        target = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);
+        if (gAbsentBattlerFlags & gBitTable[target])
+            target = GetBattlerAtPosition(B_POSITION_OPPONENT_RIGHT);
+
+        if (gAbsentBattlerFlags & gBitTable[target])
+        {
+            StringCopy(txtPtr, _("N/A"));
+        }
+        else if (gBattleMoves[move].effect == EFFECT_WEATHER_BALL
+              || gBattleMoves[move].effect == EFFECT_HIDDEN_POWER
+              || gBattleMoves[move].effect == EFFECT_CHANGE_TYPE_ON_ITEM
+              || gBattleMoves[move].effect == EFFECT_REVELATION_DANCE
+              || gBattleMoves[move].effect == EFFECT_NATURAL_GIFT
+              || gBattleMoves[move].effect == EFFECT_TERRAIN_PULSE
+              || gBattleMoves[move].effect == EFFECT_AURA_WHEEL
+              || (gBattleMoves[move].type == TYPE_NORMAL
+               && gStatuses4[gActiveBattler] & (STATUS4_ELECTRIFIED | STATUS4_PLASMA_FISTS)))
+        {
+            // These moves can change type at runtime; don't show a misleading
+            // preview until their complete type-resolution rules are modeled.
+            StringCopy(txtPtr, _("Varies"));
+        }
+        else if ((gBattleMons[gActiveBattler].ability == ABILITY_PIXILATE
+               || gBattleMons[gActiveBattler].ability == ABILITY_REFRIGERATE
+               || gBattleMons[gActiveBattler].ability == ABILITY_AERILATE
+               || gBattleMons[gActiveBattler].ability == ABILITY_GALVANIZE)
+              && gBattleMoves[move].type == TYPE_NORMAL)
+        {
+            StringCopy(txtPtr, _("Varies"));
+        }
+        else if (gBattleMons[gActiveBattler].ability == ABILITY_NORMALIZE
+              && gBattleMoves[move].type != TYPE_NORMAL)
+        {
+            StringCopy(txtPtr, _("Varies"));
+        }
+        else if ((gBattleMons[gActiveBattler].ability == ABILITY_LIQUID_VOICE
+               || gBattleMons[gActiveBattler].ability == ABILITY_SAND_SONG)
+              && (gBattleMoves[move].flags & FLAG_SOUND))
+        {
+            StringCopy(txtPtr, _("Varies"));
+        }
+        else if ((gFieldStatuses & STATUS_FIELD_ION_DELUGE
+               || gStatuses4[gActiveBattler] & (STATUS4_ELECTRIFIED | STATUS4_PLASMA_FISTS))
+              && gBattleMoves[move].type == TYPE_NORMAL)
+        {
+            StringCopy(txtPtr, _("Varies"));
+        }
+        else
+        {
+            moveType = gBattleMoves[move].type;
+            effectiveness = CalcTypeEffectivenessMultiplier(move, moveType, gActiveBattler, target, FALSE);
+            if (effectiveness == UQ_4_12(0.0))
+                StringCopy(txtPtr, _("Immune"));
+            else if (effectiveness <= UQ_4_12(0.25))
+                StringCopy(txtPtr, _("Super res."));
+            else if (effectiveness < UQ_4_12(1.0))
+                StringCopy(txtPtr, _("Resisted"));
+            else if (effectiveness == UQ_4_12(1.0))
+                StringCopy(txtPtr, _("Effective"));
+            else
+                StringCopy(txtPtr, _("Super eff."));
+        }
+    }
+
     BattlePutTextOnWindow(gDisplayedStringBattle, 10);
 }
 
