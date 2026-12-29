@@ -232,7 +232,8 @@ LittlerootTown_Movement_PlayerEnterHouse: @ 81E7FA9
 	step_end
 
 LittlerootTown_Movement_PlayerStepOffTruck: @ 81E7FAC
-	jump_right
+	@ Diagnostic control: keep the same destination while bypassing jump-only effects.
+	walk_right
 	delay_16
 	delay_16
 	delay_16
@@ -1145,7 +1146,7 @@ LittlerootTown_Text_DiagD_SoundPlayed:
 	.string "DIAG D: Exit sound played.$"
 
 LittlerootTown_Text_DiagE_MovementComplete:
-	.string "DIAG E: Player movement completed.$"
+	.string "DIAG E: Walk movement completed.$"
 
 LittlerootTown_Text_DiagF_GiveMonComplete:
 	.string "DIAG F: GiveMon completed.$"
