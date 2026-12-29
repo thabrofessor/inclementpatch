@@ -72,17 +72,23 @@ def main():
                         ((value >> 10) & 31) * 255 // 31))
 
     args.output.mkdir(parents=True, exist_ok=True)
-    changing_total = 0
+    animated_mask = bytearray(CROP_WIDTH * CROP_HEIGHT)
+    for frame in frames:
+        for p in range(CROP_WIDTH * CROP_HEIGHT):
+            offset = p * 3
+            if max(abs(frame[offset + c] - base[offset + c]) for c in range(3)) >= 24:
+                animated_mask[p] = 1
+
     for frame_index, frame in enumerate(frames):
         indices = bytearray(CROP_WIDTH * CROP_HEIGHT)
         for p in range(CROP_WIDTH * CROP_HEIGHT):
             offset = p * 3
-            if max(abs(frame[offset + c] - base[offset + c]) for c in range(3)) < 24:
+            if not animated_mask[p]:
                 continue
-            r, g, b = frame[offset:offset + 3]
+            source = frame if max(abs(frame[offset + c] - base[offset + c]) for c in range(3)) >= 24 else base
+            r, g, b = source[offset:offset + 3]
             best = min(range(1, 16), key=lambda i: (palette[i][0] - r) ** 2 + (palette[i][1] - g) ** 2 + (palette[i][2] - b) ** 2)
             indices[p] = best
-            changing_total += 1
         sprite_sheet = bytearray(SPRITE_WIDTH * SPRITE_HEIGHT)
         for chunk in range(8):
             chunk_x = (chunk % 2) * 64
@@ -95,7 +101,7 @@ def main():
                     source_x = chunk_x + x
                     sprite_sheet[(chunk * 32 + y) * SPRITE_WIDTH + x] = indices[source_y * CROP_WIDTH + source_x]
         save_indexed_png(args.output / f"{frame_index:02d}.png", sprite_sheet, palette, SPRITE_WIDTH, SPRITE_HEIGHT)
-    print(f"Wrote {FRAME_COUNT} frames; {changing_total // FRAME_COUNT} changed pixels per frame on average")
+    print(f"Wrote {FRAME_COUNT} frames with a shared {sum(animated_mask)}-pixel animation mask")
 
 
 if __name__ == "__main__":

@@ -31,6 +31,10 @@
 #define VERSION_BANNER_Y_GOAL 66
 #define START_BANNER_X 128
 #define TITLE_SCREEN_LOGO_MAP_SCREENBLOCK 30 // Screen block 9 overlaps the custom banner character data.
+#define TITLE_BG_PAN_MIN 48
+#define TITLE_BG_PAN_MAX 224
+#define TITLE_LOGO_REVEAL_DELAY 120
+#define TITLE_START_REVEAL_DELAY 60
 
 #define CLEAR_SAVE_BUTTON_COMBO (B_BUTTON | SELECT_BUTTON | DPAD_UP)
 #define RESET_RTC_BUTTON_COMBO (B_BUTTON | SELECT_BUTTON | DPAD_LEFT)
@@ -344,7 +348,7 @@ static const struct OamData sCampfireOamData =
 {
     .y = DISPLAY_HEIGHT,
     .affineMode = ST_OAM_AFFINE_OFF,
-    .objMode = ST_OAM_OBJ_BLEND,
+    .objMode = ST_OAM_OBJ_NORMAL,
     .mosaic = 0,
     .bpp = ST_OAM_4BPP,
     .shape = SPRITE_SHAPE(64x32),
@@ -448,7 +452,7 @@ static void CreateCampfireSprites(u8 taskId)
     for (chunk = 0; chunk < 8; chunk++)
     {
         s16 x = 176 + (chunk % 2) * 64;
-        s16 y = 64 + (chunk / 2) * 32; // Background map is vertically scrolled by 32 pixels.
+        s16 y = 48 + (chunk / 2) * 32; // Background map is vertically scrolled by 48 pixels.
         u8 spriteId = CreateSprite(&sCampfireSpriteTemplate, x, y, 0);
 
         gSprites[spriteId].oam.tileNum += chunk * 32;
@@ -556,7 +560,7 @@ void CB2_InitTitleScreen(void)
     {
         u8 taskId = CreateTask(Task_TitleScreenPhase1, 0);
 
-        gTasks[taskId].tCounter = 256;
+        gTasks[taskId].tCounter = TITLE_LOGO_REVEAL_DELAY;
         gTasks[taskId].tSkipToNext = FALSE;
         gTasks[taskId].data[2] = -16;
         gTasks[taskId].data[3] = -32;
@@ -584,7 +588,8 @@ void CB2_InitTitleScreen(void)
         SetGpuReg(REG_OFFSET_BLDALPHA, 0);
         SetGpuReg(REG_OFFSET_BLDY, 12);
         SetGpuReg(REG_OFFSET_BG0CNT, BGCNT_PRIORITY(3) | BGCNT_CHARBASE(1) | BGCNT_SCREENBASE(26) | BGCNT_16COLOR | BGCNT_TXT512x256);
-        SetGpuReg(REG_OFFSET_BG0VOFS, 32);
+        SetGpuReg(REG_OFFSET_BG0HOFS, TITLE_BG_PAN_MIN);
+        SetGpuReg(REG_OFFSET_BG0VOFS, 48);
         SetGpuReg(REG_OFFSET_BG2CNT, BGCNT_PRIORITY(1) | BGCNT_CHARBASE(0) | BGCNT_SCREENBASE(TITLE_SCREEN_LOGO_MAP_SCREENBLOCK) | BGCNT_256COLOR | BGCNT_AFF256x256);
         EnableInterrupts(INTR_FLAG_VBLANK);
         SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_1
@@ -647,7 +652,7 @@ static void Task_TitleScreenPhase1(u8 taskId)
         spriteId = CreateSprite(&sVersionBannerRightSpriteTemplate, VERSION_BANNER_RIGHT_X, VERSION_BANNER_Y, 0);
         gSprites[spriteId].data[1] = taskId;
 
-        gTasks[taskId].tCounter = 144;
+        gTasks[taskId].tCounter = TITLE_START_REVEAL_DELAY;
         gTasks[taskId].func = Task_TitleScreenPhase2;
     }
 }
@@ -681,10 +686,10 @@ static void Task_TitleScreenPhase2(u8 taskId)
                                     | DISPCNT_OBJ_ON);
         CreatePressStartBanner(START_BANNER_X, 108);
         CreateCopyrightBanner(START_BANNER_X, 148);
-        gTasks[taskId].data[5] = 0; // Background horizontal offset.
+        gTasks[taskId].data[5] = TITLE_BG_PAN_MIN; // Background horizontal offset.
         gTasks[taskId].data[6] = 0; // Banner pan direction: 0 right, 1 left.
         gTasks[taskId].data[7] = 0; // Campfire animation frame.
-        SetGpuReg(REG_OFFSET_BG0HOFS, 0);
+        SetGpuReg(REG_OFFSET_BG0HOFS, TITLE_BG_PAN_MIN);
         CreateCampfireSprites(taskId);
         gTasks[taskId].func = Task_TitleScreenPhase3;
     }
@@ -742,9 +747,9 @@ static void Task_TitleScreenPhase3(u8 taskId)
         // other frame, making its side-to-side movement three times slower.
         if (gTasks[taskId].tCounter % 6 == 0)
         {
-            if (gTasks[taskId].data[5] >= 272)
+            if (gTasks[taskId].data[5] >= TITLE_BG_PAN_MAX)
                 gTasks[taskId].data[6] = 1;
-            else if (gTasks[taskId].data[5] <= 0)
+            else if (gTasks[taskId].data[5] <= TITLE_BG_PAN_MIN)
                 gTasks[taskId].data[6] = 0;
             gTasks[taskId].data[5] += gTasks[taskId].data[6] ? -1 : 1;
             SetGpuReg(REG_OFFSET_BG0HOFS, gTasks[taskId].data[5]);
