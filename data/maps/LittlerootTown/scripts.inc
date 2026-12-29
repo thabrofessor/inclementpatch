@@ -126,9 +126,13 @@ LittlerootTown_OnFrame: @ 81E7EC1
 
 LittlerootTown_EventScript_StepOffTruckMale:: @ 81E7EDB
 	lockall
+	msgbox LittlerootTown_Text_DiagA_OnFrameReached, MSGBOX_DEFAULT
+	closemessage
 	setvar VAR_0x8004, 5
 	setvar VAR_0x8005, 8
 	call LittlerootTown_EventScript_GoInsideWithMom
+	msgbox LittlerootTown_Text_DiagE_TownScriptReturning, MSGBOX_DEFAULT
+	closemessage
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_TRUCK
 	warpsilent MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F, 255, 8, 8
 	waitstate
@@ -137,9 +141,13 @@ LittlerootTown_EventScript_StepOffTruckMale:: @ 81E7EDB
 
 LittlerootTown_EventScript_StepOffTruckFemale:: @ 81E7EF9
 	lockall
+	msgbox LittlerootTown_Text_DiagA_OnFrameReached, MSGBOX_DEFAULT
+	closemessage
 	setvar VAR_0x8004, 14
 	setvar VAR_0x8005, 8
 	call LittlerootTown_EventScript_GoInsideWithMom
+	msgbox LittlerootTown_Text_DiagE_TownScriptReturning, MSGBOX_DEFAULT
+	closemessage
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_TRUCK
 	warpsilent MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F, 255, 2, 8
 	waitstate
@@ -147,10 +155,14 @@ LittlerootTown_EventScript_StepOffTruckFemale:: @ 81E7EF9
 	end
 
 LittlerootTown_EventScript_GoInsideWithMom:: @ 81E7F17
+	msgbox LittlerootTown_Text_DiagB_IntroSequenceStarted, MSGBOX_DEFAULT
+	closemessage
 	delay 15
 	playse SE_LEDGE
 	applymovement OBJ_EVENT_ID_PLAYER, LittlerootTown_Movement_PlayerStepOffTruck
 	waitmovement 0
+	msgbox LittlerootTown_Text_DiagC_FirstMovementComplete, MSGBOX_DEFAULT
+	closemessage
 	opendoor VAR_0x8004, VAR_0x8005
 	waitdooranim
 	addobject LOCALID_MOM
@@ -162,6 +174,8 @@ LittlerootTown_EventScript_GoInsideWithMom:: @ 81E7F17
 	applymovement LOCALID_MOM, LittlerootTown_Movement_MomApproachPlayerAtTruck
 	waitmovement 0
 	givemon SPECIES_RATTATA, 0, ITEM_NONE
+	msgbox LittlerootTown_Text_DiagD_GiveMonComplete, MSGBOX_DEFAULT
+	closemessage
 	msgbox LittlerootTown_Text_OurNewHomeLetsGoInside, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_MOM, LittlerootTown_Movement_MomApproachDoor
@@ -1112,6 +1126,22 @@ LittlerootTown_Text_OurNewHomeLetsGoInside: @ 81E86BC
 	.string "an easy place to live, don't you think?\p"
 	.string "And, you get your own room, {PLAYER}!\n"
 	.string "Let's go inside.$"
+
+@ Temporary checkpoints for map transition and intro data initialization.
+LittlerootTown_Text_DiagA_OnFrameReached:
+	.string "DIAG A: Littleroot OnFrame reached.$"
+
+LittlerootTown_Text_DiagB_IntroSequenceStarted:
+	.string "DIAG B: Intro sequence started.$"
+
+LittlerootTown_Text_DiagC_FirstMovementComplete:
+	.string "DIAG C: First movement complete.$"
+
+LittlerootTown_Text_DiagD_GiveMonComplete:
+	.string "DIAG D: GiveMon completed.$"
+
+LittlerootTown_Text_DiagE_TownScriptReturning:
+	.string "DIAG E: Town script returning.$"
 
 LittlerootTown_Text_WaitPlayer: @ 81E87E1
 	.string "Mom: Wait, {PLAYER}!$"

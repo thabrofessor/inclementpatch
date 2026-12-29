@@ -168,12 +168,14 @@ bool32 CanResetRTC(void)
 
 u16 *GetVarPointer(u16 id)
 {
-    if (id < VARS_START)
-        return NULL;
-    else if (id < SPECIAL_VARS_START)
+    // Script bytecode can provide malformed IDs. Keep both the saved-variable
+    // array and the special-variable pointer table within their declared bounds.
+    if (id >= VARS_START && id <= VARS_END)
         return &gSaveBlock1Ptr->vars[id - VARS_START];
-    else
+    else if (id >= SPECIAL_VARS_START && id <= SPECIAL_VARS_END)
         return gSpecialVars[id - SPECIAL_VARS_START];
+
+    return NULL;
 }
 
 u16 VarGet(u16 id)
@@ -202,10 +204,12 @@ u8 *GetFlagPointer(u16 id)
 {
     if (id == 0)
         return NULL;
-    else if (id < SPECIAL_FLAGS_START)
+    else if (id < FLAGS_COUNT)
         return &gSaveBlock1Ptr->flags[id / 8];
-    else
+    else if (id >= SPECIAL_FLAGS_START && id <= SPECIAL_FLAGS_END)
         return &gSpecialFlags[(id - SPECIAL_FLAGS_START) / 8];
+
+    return NULL;
 }
 
 u8 FlagSet(u16 id)
