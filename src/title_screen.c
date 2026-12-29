@@ -451,8 +451,10 @@ static void CreateCampfireSprites(u8 taskId)
 
     for (chunk = 0; chunk < 8; chunk++)
     {
-        s16 x = 176 + (chunk % 2) * 64;
-        s16 y = 48 + (chunk / 2) * 32; // Background map is vertically scrolled by 48 pixels.
+        // CreateSprite takes the sprite center. Convert the animation sheet's
+        // top-left chunk coordinates to centers so the OBJ overlay matches BG0.
+        s16 x = 176 + (chunk % 2) * 64 + 32;
+        s16 y = 48 + (chunk / 2) * 32 + 16; // Background map is vertically scrolled by 48 pixels.
         u8 spriteId = CreateSprite(&sCampfireSpriteTemplate, x, y, 0);
 
         gSprites[spriteId].oam.tileNum += chunk * 32;
